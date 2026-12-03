@@ -1,0 +1,50 @@
+[
+  {
+    "mode": "rule",
+    "acc": 0.607,
+    "macro_f1": 0.564,
+    "auc_win": 0.73,
+    "last_hit": "6/6",
+    "llm_hits": 0,
+    "elapsed_sec": 0.01,
+    "per_class_recall": {
+      "赢单": 1.0,
+      "丢单": 0.686,
+      "停滞": 0.383,
+      "暂停": 0.167,
+      "延期": 0.526
+    }
+  },
+  {
+    "mode": "hybrid",
+    "acc": 0.46,
+    "macro_f1": 0.427,
+    "auc_win": 0.73,
+    "last_hit": "5/6",
+    "llm_hits": 140,
+    "elapsed_sec": 0.02,
+    "per_class_recall": {
+      "赢单": 1.0,
+      "丢单": 0.273,
+      "停滞": 0.383,
+      "暂停": 0.148,
+      "延期": 0.509
+    }
+  },
+  {
+    "mode": "llm_only",
+    "acc": 0.164,
+    "macro_f1": 0.114,
+    "auc_win": 0.725,
+    "last_hit": "1/6",
+    "llm_hits": 354,
+    "elapsed_sec": 1302.78,
+    "per_class_recall": {
+      "赢单": 0.427,
+      "丢单": 0.0,
+      "停滞": 0.532,
+      "暂停": 0.0,
+      "延期": 0.018
+    }
+  }
+]

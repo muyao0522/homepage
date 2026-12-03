@@ -1,0 +1,227 @@
+{
+  "spec_version": "risk_judge_v1",
+  "generated_by": "risk_judge.py --freeze",
+  "note": "每类存 onset_seq 与证据字段；quote 由程序从 changes[].evidence 回填",
+  "meta": {
+    "model": "deepseek-chat",
+    "samples": 3
+  },
+  "cases": {
+    "case_01": {
+      "budget": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      },
+      "decision_chain": {
+        "onset_seq": 10,
+        "field": "stakeholders",
+        "votes": 3
+      },
+      "competition": {
+        "onset_seq": 32,
+        "field": "competition.assessment",
+        "votes": 3
+      },
+      "timeline": {
+        "onset_seq": 5,
+        "field": "priority",
+        "votes": 3
+      },
+      "relationship": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      }
+    },
+    "case_02": {
+      "budget": {
+        "onset_seq": 19,
+        "field": "requirements.change_impact",
+        "votes": 3
+      },
+      "decision_chain": {
+        "onset_seq": 10,
+        "field": "stakeholders",
+        "votes": 3
+      },
+      "competition": {
+        "onset_seq": 32,
+        "field": "competition.assessment",
+        "votes": 3
+      },
+      "timeline": {
+        "onset_seq": 5,
+        "field": "priority",
+        "votes": 3
+      },
+      "relationship": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      }
+    },
+    "case_03": {
+      "budget": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      },
+      "decision_chain": {
+        "onset_seq": 10,
+        "field": "stakeholders",
+        "votes": 3
+      },
+      "competition": {
+        "onset_seq": 32,
+        "field": "competition.assessment",
+        "votes": 3
+      },
+      "timeline": {
+        "onset_seq": 5,
+        "field": "priority",
+        "votes": 3
+      },
+      "relationship": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      }
+    },
+    "case_04": {
+      "budget": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      },
+      "decision_chain": {
+        "onset_seq": 10,
+        "field": "stakeholders",
+        "votes": 3
+      },
+      "competition": {
+        "onset_seq": 32,
+        "field": "competition.assessment",
+        "votes": 3
+      },
+      "timeline": {
+        "onset_seq": 5,
+        "field": "priority",
+        "votes": 3
+      },
+      "relationship": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      }
+    },
+    "case_05": {
+      "budget": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      },
+      "decision_chain": {
+        "onset_seq": 10,
+        "field": "stakeholders",
+        "votes": 3
+      },
+      "competition": {
+        "onset_seq": 32,
+        "field": "competition.assessment",
+        "votes": 3
+      },
+      "timeline": {
+        "onset_seq": 5,
+        "field": "priority",
+        "votes": 3
+      },
+      "relationship": {
+        "onset_seq": 32,
+        "field": "exec_focus",
+        "votes": 3
+      }
+    },
+    "case_09": {
+      "budget": {
+        "onset_seq": 49,
+        "field": "budget.status",
+        "votes": 3
+      },
+      "decision_chain": {
+        "onset_seq": 10,
+        "field": "stakeholders",
+        "votes": 3
+      },
+      "competition": {
+        "onset_seq": 32,
+        "field": "competition.assessment",
+        "votes": 3
+      },
+      "timeline": {
+        "onset_seq": 5,
+        "field": "priority",
+        "votes": 3
+      },
+      "relationship": {
+        "onset_seq": 5,
+        "field": "contact.response",
+        "votes": 3
+      }
+    },
+    "case_06": {
+      "budget": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      },
+      "decision_chain": {
+        "onset_seq": 10,
+        "field": "stakeholders",
+        "votes": 3
+      },
+      "competition": {
+        "onset_seq": 32,
+        "field": "competition.assessment",
+        "votes": 3
+      },
+      "timeline": {
+        "onset_seq": 5,
+        "field": "priority",
+        "votes": 3
+      },
+      "relationship": {
+        "onset_seq": 45,
+        "field": "verification.satisfaction",
+        "votes": 3
+      }
+    },
+    "case_08": {
+      "budget": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      },
+      "decision_chain": {
+        "onset_seq": 10,
+        "field": "stakeholders",
+        "votes": 3
+      },
+      "competition": {
+        "onset_seq": 32,
+        "field": "competition.assessment",
+        "votes": 3
+      },
+      "timeline": {
+        "onset_seq": 5,
+        "field": "priority",
+        "votes": 3
+      },
+      "relationship": {
+        "onset_seq": null,
+        "field": null,
+        "votes": 3
+      }
+    }
+  }
+}

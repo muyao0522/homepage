@@ -1,0 +1,32 @@
+:root {
+  --brand: #6c5bf6;
+  --brand-deep: #4b3bc7;
+  --brand-weak: #f2efff;
+  --bg-page: #f6f7fb;
+  --bg-card: #ffffff;
+  --text-primary: #1f2430;
+  --text-secondary: #6b7280;
+  --text-muted: #9aa1b2;
+  --border: #e8eaf2;
+  --border-strong: #d9dcea;
+
+  --risk-critical: #b4232a;
+  --risk-high: #e5484d;
+  --risk-medium: #f59e0b;
+  --risk-low: #22a06b;
+  --status-uncertain: #8b93a7;
+
+  --outcome-win: #22a06b;
+  --outcome-lose: #e5484d;
+  --outcome-stall: #8b93a7;
+  --outcome-pause: #7c5cfc;
+  --outcome-delay: #f59e0b;
+
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-card: 0 6px 24px rgba(31, 36, 48, 0.06);
+  --shadow-soft: 0 2px 10px rgba(31, 36, 48, 0.04);
+
+  --font-cn: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-num: 'Inter', 'SF Pro Display', var(--font-cn);
+}

@@ -1,0 +1,228 @@
+{
+  "type": "object",
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "stage": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "object",
+      "required": [
+        "case_id",
+        "seq",
+        "pred_outcome"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pred_outcome": {
+          "enum": [
+            "赢单",
+            "丢单",
+            "停滞",
+            "暂停",
+            "延期"
+          ]
+        },
+        "prob_win": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "primary_risk": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category_zh": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "present",
+            "absent",
+            "uncertain"
+          ]
+        },
+        "level": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "evidence": {
+          "type": "array"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "category",
+        "category_zh",
+        "status",
+        "level",
+        "evidence",
+        "gaps"
+      ]
+    },
+    "other_risks_disposition": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "暂缓",
+          "并行",
+          "监控"
+        ]
+      }
+    },
+    "strategies": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "strategy_id": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target_role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action_1_2w": {
+            "type": "string",
+            "minLength": 1
+          },
+          "what_first": {
+            "type": "string",
+            "minLength": 1
+          },
+          "which_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "preconditions": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected_gain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cost": {
+            "type": "string",
+            "minLength": 1
+          },
+          "new_risks": {
+            "type": "string",
+            "minLength": 1
+          },
+          "validation_signal": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stop_loss": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "strategy_id",
+          "title",
+          "target_role",
+          "action_1_2w",
+          "what_first",
+          "which_path",
+          "preconditions",
+          "expected_gain",
+          "cost",
+          "new_risks",
+          "validation_signal",
+          "stop_loss"
+        ]
+      }
+    },
+    "strategy_source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "anti_pattern_check": {
+      "type": "object",
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "passed",
+        "message"
+      ]
+    },
+    "fact_guard": {
+      "type": "object",
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "passed",
+        "violations"
+      ]
+    }
+  },
+  "required": [
+    "case_id",
+    "seq",
+    "stage",
+    "outcome",
+    "primary_risk",
+    "other_risks_disposition",
+    "strategies",
+    "strategy_source",
+    "anti_pattern_check",
+    "fact_guard"
+  ]
+}

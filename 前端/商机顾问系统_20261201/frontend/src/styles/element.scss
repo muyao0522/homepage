@@ -1,0 +1,60 @@
+:root {
+  --el-color-primary: #6c5bf6;
+  --el-color-primary-light-3: #9184f9;
+  --el-color-primary-light-5: #b0a7fb;
+  --el-color-primary-light-7: #d0cafd;
+  --el-color-primary-light-8: #e0dcfe;
+  --el-color-primary-light-9: #f2efff;
+  --el-color-primary-dark-2: #5646d4;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-text-color-primary: #1f2430;
+  --el-text-color-regular: #4b5162;
+  --el-border-color: #e8eaf2;
+  --el-border-color-light: #eef0f6;
+  --el-fill-color-blank: #ffffff;
+  --el-font-size-base: 13px;
+}
+
+.el-button {
+  font-weight: 500;
+}
+
+.el-button--primary {
+  box-shadow: 0 4px 12px rgba(108, 91, 246, 0.22);
+}
+
+.el-table {
+  --el-table-header-bg-color: #fafbff;
+  --el-table-header-text-color: #6b7280;
+  --el-table-row-hover-bg-color: #faf9ff;
+  --el-table-border-color: #eef0f6;
+  font-size: 13px;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+}
+
+.el-table .cell {
+  line-height: 1.5;
+}
+
+.el-tag {
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.el-slider {
+  --el-slider-main-bg-color: var(--brand);
+}
+
+.el-drawer__header {
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.el-dialog {
+  border-radius: var(--radius-md);
+}

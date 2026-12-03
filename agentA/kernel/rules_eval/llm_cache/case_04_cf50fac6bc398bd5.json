@@ -1,0 +1,40 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程只有预算审批路径与ROI测算口径，未见额度批复、上会或冻结等客户侧事实；seq8/9为待办议题",
+      "evidence": null
+    },
+    "decision_chain": {
+      "onset_seq": 26,
+      "confidence": "high",
+      "reason": "客户侧明确法务、采购、评审会均未排期，评审流程未启动",
+      "evidence": {
+        "seq": 26,
+        "field": "decision.review_status"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "medium",
+      "reason": "客户侧已出现竞品方案对比评估动作（数据中台方案、AI应用厂商演示），竞品进入评估",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "里程碑与周期均为确认/说明类，seq19明确变更影响可控、里程碑不动，未见范围变大或里程碑后移等事实",
+      "evidence": null
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "关键人高总、徐总、郑总持续推动，未见调岗换人或响应变慢等事实",
+      "evidence": null
+    }
+  }
+}

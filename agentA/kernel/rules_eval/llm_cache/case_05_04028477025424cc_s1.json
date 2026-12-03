@@ -1,0 +1,46 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程只有预算来源/审批层级/报价区间/ROI 口径等议题与测算，无跨年重新立项、预算冻结或被砍等明确不利事实",
+      "evidence": null
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人表态支持但强调别搞成 IT 自嗨，属支持但无拍板证据",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "正式对比竞品方案并预判竞争风险，且新负责人要求重新评估需求",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 5,
+      "confidence": "high",
+      "reason": "客户对交付内容给出明确先后顺序（设计检索第一、变更分析第二、文档问答第三）",
+      "evidence": {
+        "seq": 5,
+        "field": "priority"
+      }
+    },
+    "relationship": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "出现新负责人要求重新评估需求、会议多次取消，关键人角色与推进状态发生变化",
+      "evidence": {
+        "seq": 32,
+        "field": "exec_focus"
+      }
+    }
+  }
+}

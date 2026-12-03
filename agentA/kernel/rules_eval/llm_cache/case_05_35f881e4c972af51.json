@@ -1,0 +1,39 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 9,
+      "confidence": "high",
+      "reason": "预算审批层级已明确但仅停留在流程描述，无额度、无上会时间、无书面批复，且管理层要量化效果才批预算",
+      "evidence_seq": 9,
+      "quote": "确认预算来源与审批层级、投入意愿与紧迫程度"
+    },
+    "decision_chain": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "新负责人要求重新评估需求，决策流程在推进中加了一道，且会议多次取消，评审未排期",
+      "evidence_seq": 32,
+      "quote": "对比竞品方案并预判竞争风险"
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "竞品已进入评估动作：数据中台方案与AI应用厂商均在对比评估中，客户内部出现自研路线声音",
+      "evidence_seq": 32,
+      "quote": "对比竞品方案并预判竞争风险"
+    },
+    "timeline": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "新负责人要求重新评估需求导致里程碑后移，会议连续取消，验证启动条件受影响",
+      "evidence_seq": 32,
+      "quote": "对比竞品方案并预判竞争风险"
+    },
+    "relationship": {
+      "onset_seq": 42,
+      "confidence": "medium",
+      "reason": "试运行无人跟进、数据无人确认，关键人响应明显变慢，口头支持未落地",
+      "evidence_seq": 42,
+      "quote": "用试运行数据测算实际业务价值与 ROI"
+    }
+  }
+}

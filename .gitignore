@@ -1,0 +1,49 @@
+# ---- 通用 ----
+.env
+.env.*
+!.env.example
+!前端/商机顾问系统_20261201/frontend/.env.contract
+__pycache__/
+*.pyc
+demo_report.json
+.llm_outcome_cache.json
+~$*
+
+# ---- 本地装置（不入库）----
+data/
+runs/
+!agentA/runs/
+!agentA/runs/**
+.gitportable/
+.gittmp/
+.tmp/
+.keys/
+.ssh/
+.ssh_known_hosts
+
+# ---- 本地 PostgreSQL 与数据库交付包的本地环境 ----
+.pgsql/
+.pgdata/
+数据库/.venv/
+数据库/pg18.zip
+数据库/ai-sales-agent-codex-team-delivery/.venv/
+数据库/ai-sales-agent-codex-team-delivery/data/
+
+# ---- Agent B ----
+agentB/**/.venv/
+agentB/**/__pycache__/
+agentB/**/.llm_outcome_cache*.json
+
+# ---- 前端 ----
+前端/**/node_modules/
+前端/**/dist/
+
+# ---- 运行时 / 临时产物（上传前排除）----
+.run/
+tmp*/
+*.db
+*.db-journal
+**/.npm-cache/
+**/.npm-logs/
+**/.venv/
+**/backend/.venv/

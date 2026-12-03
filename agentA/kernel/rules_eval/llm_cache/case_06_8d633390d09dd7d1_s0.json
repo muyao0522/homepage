@@ -1,0 +1,46 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程只有报价区间、ROI 口径、审批路径梳理等动作，未见跨年重新立项、预算冻结或被砍等明确不利事实",
+      "evidence": null
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人表态支持但强调别搞成 IT 自嗨，属支持但无拍板证据，决策链风险成立",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "首次出现正式竞品方案对比与竞争风险预判（数据中台方案、AI 应用厂商）",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 5,
+      "confidence": "high",
+      "reason": "客户对交付内容给出明确优先级排序（设计检索第一、变更分析第二、文档问答第三）",
+      "evidence": {
+        "seq": 5,
+        "field": "priority"
+      }
+    },
+    "relationship": {
+      "onset_seq": 45,
+      "confidence": "high",
+      "reason": "一线满意度出现 5 分、研发反馈不如竞品的态度变化，关键人支持出现松动",
+      "evidence": {
+        "seq": 45,
+        "field": "verification.satisfaction"
+      }
+    }
+  }
+}

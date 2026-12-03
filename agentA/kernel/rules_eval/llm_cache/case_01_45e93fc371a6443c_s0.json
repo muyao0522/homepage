@@ -1,0 +1,37 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程仅有'了解预算规模''确认预算来源'等待办议题，以及专项存在、评审通过、金额预留等推进事实，未见预算冻结/被砍/跨年重立项等已发生事实",
+      "evidence": null
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人仅口头表态支持并强调别搞成IT自嗨，无拍板证据，支持≠已定",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "前期仅有'了解竞品介入情况'待办与内部开源自研声音（非主流），未见竞品进入试用/比选/POC等评估动作；后续比选为我方排第一的推进",
+      "evidence": null
+    },
+    "timeline": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "里程碑与周期均为确认/说明类信息，规范库暂缓明确影响可控、里程碑不动，未见范围变大或里程碑后移等事实",
+      "evidence": null
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "关键人全程稳定推进（徐总牵头立项、高总认可并让郑总牵头商务），未见调岗换人或响应变慢",
+      "evidence": null
+    }
+  }
+}

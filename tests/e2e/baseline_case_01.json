@@ -1,0 +1,38 @@
+{
+  "case_id": "case_01",
+  "metrics": {
+    "frames": 75,
+    "per_class": {
+      "budget": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "decision_chain": {
+        "tp": 66,
+        "fp": 0,
+        "fn": 0
+      },
+      "competition": {
+        "tp": 44,
+        "fp": 0,
+        "fn": 0
+      },
+      "timeline": {
+        "tp": 0,
+        "fp": 71,
+        "fn": 0
+      },
+      "relationship": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "level_hit": 66,
+    "level_total": 110,
+    "evidence_refs": 181,
+    "outcome_matched": 31,
+    "gold_outcome": "赢单"
+  }
+}

@@ -1,0 +1,581 @@
+{
+  "_comment": "从 risk_agent.py 的 SYSTEM_PROMPT 中抽取的『风险判定规则』，结构对齐项目 rules/risk_rules.seed.json，可被 src/rules/rule_engine.py 的 RuleEngine 直接加载（signals + rules）。两点使用限制：(1) prompt 没按单条规则给等级，level 一律为 null，不要直接合并进 risk_rules.seed.json 交给 RiskAgent（Agent 需要 level）；(2) P-EXCL-01 是拦截规则（risk_type=null, disabled=true），合并前必须按 disabled 过滤掉。",
+  "version": "from_prompt_v0",
+  "extracted_from": {
+    "file": "规则提取/risk_agent.py",
+    "region": "SYSTEM_PROMPT，第 82-127 行",
+    "what": "只抽取判断逻辑：五类判据（先问什么 / 有风险的样子 / 不能算）、技术类排除条款、状态与等级口径、8 条判断原则。不含输出格式（五个区块排版）、逐 seq 流程、HTTP 调用、重试。"
+  },
+  "categories": [
+    {
+      "id": "budget",
+      "label": "预算",
+      "question": "钱从哪出、谁批、批到哪一步？",
+      "signs_of_risk": ["只说有预算、没有额度/上会时间", "跨年", "冻结"],
+      "must_not": ["把客户热情当成预算已批"],
+      "source_line": 91
+    },
+    {
+      "id": "decision_chain",
+      "label": "决策链",
+      "question": "能拍板的人见了吗？评审/采购/法务走到哪？",
+      "signs_of_risk": ["只见执行岗", "评审未排期", "决策人回避", "流程加了一道"],
+      "must_not": ["把业务负责人支持当成决策已定"],
+      "source_line": 92
+    },
+    {
+      "id": "competition",
+      "label": "竞争",
+      "question": "客户还在看别家吗？",
+      "signs_of_risk": ["竞品接触", "POC", "比价", "自研声音"],
+      "must_not": ["提过竞品就算风险", "没听说就当没竞争"],
+      "source_line": 93
+    },
+    {
+      "id": "timeline",
+      "label": "时间进度",
+      "question": "客户要的时间，条件来得及吗？",
+      "signs_of_risk": ["范围变大", "里程碑后移", "会议连续取消"],
+      "must_not": ["只看单条，不跟前面比"],
+      "source_line": 94
+    },
+    {
+      "id": "relationship",
+      "label": "客户关系",
+      "question": "关键人还在推吗？",
+      "signs_of_risk": ["关键人调岗", "口头支持不落地", "响应变慢"],
+      "must_not": ["关系好就等于没风险"],
+      "source_line": 95
+    }
+  ],
+  "exclusion": {
+    "text": "技术验证失败、OCR/ASR、系统集成、架构、数据安全合规不属于五类业务风险；只能作为事实背景，不能写成独立风险类别。",
+    "source_line": "97-98",
+    "meaning": "这是一个『负向规则』：命中下列信号时，不得据此判出任何一类风险，只能在 claim 里作为背景注明。",
+    "blocked_topics": ["技术验证失败", "OCR", "ASR", "系统集成", "架构", "数据安全合规"],
+    "blocked_field_prefixes": ["verification", "integration", "solution", "acceptance"],
+    "signal": "tech_background_only",
+    "consistency_with_project": "与 docs/02 §1.4 第 4 条、§1.5（verification 前缀 80 条、integration 18 条）一致；项目 seed 规则里没有这条显式屏蔽，属新增。"
+  },
+  "status_scale": {
+    "values": ["present", "uncertain", "absent"],
+    "prompt_definitions": {
+      "present": "有明确风险",
+      "uncertain": "有迹象但证据不足",
+      "absent": "本时点无明显风险"
+    },
+    "source_line": 111,
+    "conflict": "口径与 docs/02 §2.4 冲突：项目定义 absent = 资料明确排除，『资料完全没提』必须写 uncertain（§6 也明确『不得写 absent』）。prompt 的 absent 实际含义是『本时点看不出』，会把『没提到』判成 absent。实测金标分布：budget/decision_chain 354 条快照里 absent=0 次；competition/timeline/relationship uncertain=0 次。"
+  },
+  "level_scale": {
+    "values": ["low", "medium", "high", "critical"],
+    "source_line": 112,
+    "prompt_definitions": null,
+    "gap": "prompt 只给了四档枚举，没有任何一档的操作定义（没给 P7 三档判据，也没定义 critical）。这是这份 prompt 在等级上不可用的直接原因。",
+    "conflict": "与 docs/02 §2.5 冲突：项目已锁定『level 是快照级』——同一快照先定一个整体等级，present/uncertain 共用，absent 一律 low（实测 354/354 一致）。prompt 让模型逐类各自定级，必然违反 V7。",
+    "external_reference": {
+      "low": "可观察，不阻塞推进，可在后续沟通中顺带确认",
+      "medium": "会造成延期或反复，但客户内部有推动者",
+      "high": "不解决会导致商机停滞或出局，且当前无人推进",
+      "critical": "已出现出局信号（预算冻结、决策人明确否决、竞品已中标等）",
+      "source": "docs/02 §2.5 / config/enums.json risk_levels（前 3 档来自 P7；critical 来自 docs 实测补充）"
+    }
+  },
+  "judgment_principles": [
+    { "n": 1, "text": "只依据给出的历史，不补充输入没有提供的事实。", "source_line": 119 },
+    { "n": 2, "text": "必须结合此前所有 seq 的变化，不要只看当前 seq；注意趋势、反复、前后矛盾和长期缺口。", "source_line": 120 },
+    { "n": 3, "text": "技术问题只能作为背景事实，不能写成第六类风险。", "source_line": 121 },
+    { "n": 4, "text": "不要把客户热情当成预算已批；不要把业务负责人支持当成决策已定；不要因为提过竞品就认定竞争风险，也不要因为没听说就认为没有竞争；不要因为关系好就认为没有关系风险。", "source_line": 122 },
+    { "n": 5, "text": "区分『客户口头支持、技术认可、正式审批、已签约』等不同事实状态，不要把口头支持写成已确认。", "source_line": 123 },
+    { "n": 6, "text": "依据要具体到 seq，不要编造 seq 或原话。", "source_line": 124 },
+    { "n": 7, "text": "此前的风险输出是历史判断，不是不可更改的结论；如果后续事实推翻了它，以当前 seq 的证据为准进行修正。", "source_line": 125 },
+    { "n": 8, "text": "当前 seq 的风险可以由更早的 seq 触发，依据可以引用更早的 seq，不要只盯当前这一行。", "source_line": 126 }
+  ],
+  "signals": {
+    "competitor_active": { "type": "regex", "pattern": "(另一家|竞争对手|竞品|对手|友商)[^。；\\n]{0,24}(试用|测试|比选|接触|演示|报价|投标|介入)", "_mirror": "与 seed 同名同义，复制过来是为了本文件能被 RuleEngine 独立加载" },
+    "self_build": { "type": "regex", "pattern": "(自研|开源自建|自己开发|内部开发|自己团队做)", "_mirror": "与 seed 同名同义" },
+    "prompt_budget_frozen": { "type": "regex", "pattern": "(预算|资金|费用|经费)[^。；\\n]{0,10}(冻结|暂停|停掉|砍掉|被砍|取消|缩减|不批了)" },
+    "prompt_budget_cross_year": { "type": "regex", "pattern": "(报明年|明年[^。；\\n]{0,6}预算|跨年|下一年度|新财年|今年来不及)" },
+    "prompt_budget_verbal_only": { "type": "regex", "pattern": "(预算|费用|资金|钱)[^。；\\n]{0,12}(没问题|不是问题|可以|能批|能出|有|OK|ok)" },
+    "prompt_budget_written": { "type": "regex", "pattern": "(已批复|批复文号|书面批复|预算已批|预算已下达|财务已批|已立项|已签合同)" },
+    "prompt_review_unscheduled": { "type": "regex", "pattern": "(评审|评审会|上会|排期)[^。；\\n]{0,12}(还没|未|尚未|没有)[^。；\\n]{0,8}(排期|安排|确定|定)" },
+    "prompt_decision_maker_avoiding": { "type": "regex", "pattern": "(决策人|拍板人|一把手|分管领导|老板|局长|总经理)[^。；\\n]{0,12}(回避|推脱|推给|不见|没空|让下面|别找我|不参与|不方便)" },
+    "prompt_chain_added_step": { "type": "regex", "pattern": "(新增|增加|加|多)[^。；\\n]{0,6}(一道|一级|一个|环节|流程|审批|评审|签字)" },
+    "prompt_executor_only": { "type": "regex", "pattern": "(只见|只接触|只联系|对接的?是|一直跟)[^。；\\n]{0,10}(工程师|执行|助理|专员|经办|技术员)" },
+    "prompt_competitor_poc": { "type": "regex", "pattern": "(POC|PoC|poc|概念验证|样机|演示环境)", "_tuned": "原口径含『试点』，实测在『交付两个月试点、整体一季度』上误报（业务中指项目试点阶段，不是 POC），已剔除" },
+    "prompt_multi_vendor_compare": { "type": "regex", "pattern": "(比价|询价|比选|多家|三家|两家|几家)[^。；\\n]{0,10}(报价|方案|比较|评估)" },
+    "prompt_scope_expand": { "type": "regex", "pattern": "(范围|需求|工作量|内容|口径)[^。；\\n]{0,10}(变大|扩大|增加|加码|追加|变多|外延)" },
+    "prompt_milestone_slip": { "type": "regex", "pattern": "(里程碑|节点|上线|交付|验收|时间点|排期)[^。；\\n]{0,10}(后移|推迟|延后|延期|往后|推到)" },
+    "prompt_meeting_cancelled": { "type": "regex", "pattern": "(会议|例会|澄清会|评审会)[^。；\\n]{0,8}(取消|改期|推迟|开不成)" },
+    "prompt_key_person_change": { "type": "regex", "pattern": "(调岗|离职|轮岗|岗位调整|岗位变动|不再负责|交接给|换对接人)", "_tuned": "原口径含『换人』，实测在『驻场月度考核可换人』（指换驻场人员）上误报，已剔除裸词『换人』" },
+    "prompt_slow_response": { "type": "regex", "pattern": "(回复|响应|反馈|答复)[^。；\\n]{0,10}(慢|拖延|很久|迟迟|不及时)|联系不上|找不到人|不接电话|不回消息" },
+    "prompt_conditional_support": { "type": "regex", "pattern": "(支持|没问题|可以做|放心)[^。；\\n]{0,12}(但|不过|前提|只要|如果|除非)" },
+    "tech_background_only": { "type": "regex", "pattern": "(技术验证|验证失败|OCR|ASR|系统集成|接口对接|架构|数据安全|等保|信创|合规审查)" }
+  },
+  "rules": [
+    {
+      "rule_id": "P-BUDGET-01",
+      "risk_type": "budget",
+      "sign": "只说有预算、没有额度/上会时间",
+      "when_all": ["prompt_budget_verbal_only"],
+      "when_any": [],
+      "unless": ["prompt_budget_written"],
+      "level": null,
+      "level_reason": null,
+      "explanation": "预算口径只有口头表态支撑，没有额度、上会或批复事实",
+      "question": "钱从哪出、谁批、批到哪一步？",
+      "judge_text": "只说有预算、没有额度/上会时间",
+      "source": "risk_agent.py L91「只说有预算、没有额度/上会时间」；seed 中 R-BUDGET-01 已有同类判据",
+      "implementability": "regex",
+      "delta_vs_seed": "same",
+      "seed_rule": "R-BUDGET-01",
+      "gaps": [
+        { "question": "预算额度", "ask_whom": "财务负责人" },
+        { "question": "上会日期", "ask_whom": "财务负责人 / 采购专员" },
+        { "question": "审批人", "ask_whom": "采购专员" }
+      ]
+    },
+    {
+      "rule_id": "P-BUDGET-02",
+      "risk_type": "budget",
+      "sign": "跨年",
+      "when_all": ["prompt_budget_cross_year"],
+      "when_any": [],
+      "unless": ["prompt_budget_written"],
+      "level": null,
+      "level_reason": null,
+      "explanation": "预算需要跨年度重新申请，资金到位时间不受客户业务口控制",
+      "question": "钱从哪出、谁批、批到哪一步？",
+      "judge_text": "跨年",
+      "source": "risk_agent.py L91「跨年」；seed 中 budget_scope_exhausted 只覆盖『盘子用完/报明年』，未覆盖『跨年』",
+      "implementability": "regex",
+      "delta_vs_seed": "narrower",
+      "seed_rule": "R-BUDGET-02",
+      "notes": "与 seed 的 budget_scope_exhausted 部分重叠（报明年），『跨年/新财年/今年来不及』是新增覆盖。",
+      "gaps": [
+        { "question": "明年预算申报窗口与预计批复时间", "ask_whom": "财务负责人" },
+        { "question": "是否有可用的专项/应急资金", "ask_whom": "财务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-BUDGET-03",
+      "risk_type": "budget",
+      "sign": "冻结",
+      "when_all": ["prompt_budget_frozen"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "预算被冻结/暂停，属于出局信号，不是普通延期",
+      "question": "钱从哪出、谁批、批到哪一步？",
+      "judge_text": "冻结",
+      "source": "risk_agent.py L91「冻结」",
+      "implementability": "regex",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "notes": "seed 里没有任何『预算冻结』信号。这条按 docs/02 §2.5 应直接落 critical 档（『已出现出局信号：预算冻结』）。",
+      "gaps": [
+        { "question": "冻结原因与解冻条件", "ask_whom": "财务负责人" },
+        { "question": "是否影响已批复额度", "ask_whom": "财务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-DECISION-01",
+      "risk_type": "decision_chain",
+      "sign": "只见执行岗",
+      "when_all": ["prompt_executor_only"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "接触面停留在执行层，决策层与评审方尚未进入",
+      "question": "能拍板的人见了吗？评审/采购/法务走到哪？",
+      "judge_text": "只见执行岗",
+      "source": "risk_agent.py L92「只见执行岗」",
+      "implementability": "weak-regex",
+      "delta_vs_seed": "narrower",
+      "seed_rule": "R-DECISION-01",
+      "notes": "seed 的 approver_not_contacted 判据是『采购/财务/安全/合规/评审/法务 没见过』，与『只见执行岗』是同一风险的不同说法；当前正则只能近似（需要职级知识），属弱实现。",
+      "gaps": [
+        { "question": "一票否决权在谁手上、审批路径几级", "ask_whom": "已接触的业务负责人" },
+        { "question": "能否安排采购/财务参加联合澄清", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-DECISION-02",
+      "risk_type": "decision_chain",
+      "sign": "评审未排期",
+      "when_all": ["prompt_review_unscheduled"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "评审环节连时间都没安排，决策路径存在未启动的卡点",
+      "question": "能拍板的人见了吗？评审/采购/法务走到哪？",
+      "judge_text": "评审未排期",
+      "source": "risk_agent.py L92「评审未排期」",
+      "implementability": "regex",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "notes": "seed 只有 review_cycle_long（周期长），没有『未排期』这个更早期的卡点信号。",
+      "gaps": [
+        { "question": "评审发起人、预计上会时间", "ask_whom": "业务负责人" },
+        { "question": "评审需要哪些材料", "ask_whom": "采购专员" }
+      ]
+    },
+    {
+      "rule_id": "P-DECISION-03",
+      "risk_type": "decision_chain",
+      "sign": "决策人回避",
+      "when_all": ["prompt_decision_maker_avoiding"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "能拍板的一方持续不露面，项目缺乏真实的决策推动力",
+      "question": "能拍板的人见了吗？评审/采购/法务走到哪？",
+      "judge_text": "决策人回避",
+      "source": "risk_agent.py L92「决策人回避」",
+      "implementability": "regex",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "gaps": [
+        { "question": "回避的真实原因（预算/内部优先级/已有供应商）", "ask_whom": "业务负责人" },
+        { "question": "是否有可替代的引荐人", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-DECISION-04",
+      "risk_type": "decision_chain",
+      "sign": "流程加了一道",
+      "when_all": ["prompt_chain_added_step"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "审批链在项目推进过程中变长，原本的推进路径失效",
+      "question": "能拍板的人见了吗？评审/采购/法务走到哪？",
+      "judge_text": "流程加了一道",
+      "source": "risk_agent.py L92「流程加了一道」",
+      "implementability": "regex",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "notes": "与 seed 的 multi_veto（多部门各自否决）不同：multi_veto 是结构分散，这条是路径在时间上发生变更，需要跨 seq 对比。",
+      "gaps": [
+        { "question": "新增环节是谁要求的、卡在哪", "ask_whom": "采购专员" }
+      ]
+    },
+    {
+      "rule_id": "P-DECISION-05",
+      "risk_type": "decision_chain",
+      "sign": "业务负责人支持但未见拍板人（禁则的正面用法）",
+      "when_all": ["prompt_conditional_support"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "业务口表态支持，但没有拍板证据，属『支持≠已定』的典型形态",
+      "question": "能拍板的人见了吗？评审/采购/法务走到哪？",
+      "judge_text": "不能算：把业务负责人支持当成决策已定",
+      "source": "risk_agent.py L92「不能算：把业务负责人支持当成决策已定」+ L122 原则 4",
+      "implementability": "regex",
+      "delta_vs_seed": "same",
+      "seed_rule": "R-DECISION-01",
+      "notes": "重要：金标里 decision_chain 的 present 有 300/354 正是由『业务负责人表态支持、但未见拍板人』触发的（case_01/02/03/04/05/09 六个 case 的 onset 全部在 seq 10，同一句证据）。也就是说这条禁则所描述的形态，在金标里恰恰被判为 present——方向一致，可用作 onset 信号。",
+      "gaps": [
+        { "question": "最终决策人是谁、何时能见", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-COMPETE-01",
+      "risk_type": "competition",
+      "sign": "竞品接触",
+      "when_all": ["competitor_active"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "竞品已进入客户的评估动作（试用/测试/比选/报价）",
+      "question": "客户还在看别家吗？",
+      "judge_text": "竞品接触",
+      "source": "risk_agent.py L93「竞品接触」；直接复用 seed 的 competitor_active 信号",
+      "implementability": "regex",
+      "delta_vs_seed": "same",
+      "seed_rule": "R-COMPETE-01",
+      "gaps": [
+        { "question": "竞品名称与进展", "ask_whom": "业务负责人" },
+        { "question": "客户选型标准", "ask_whom": "工程师" }
+      ]
+    },
+    {
+      "rule_id": "P-COMPETE-02",
+      "risk_type": "competition",
+      "sign": "POC",
+      "when_all": ["prompt_competitor_poc"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "出现概念验证/样机/试点环节，通常意味着多家同台比较",
+      "question": "客户还在看别家吗？",
+      "judge_text": "POC",
+      "source": "risk_agent.py L93「POC」",
+      "implementability": "regex",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "notes": "seed 的 competitor_active 是中文词表（试用/测试/比选/报价/投标），不含 POC/PoC/样机/试点等写法，属新增覆盖。",
+      "gaps": [
+        { "question": "POC 参与方与判定标准", "ask_whom": "工程师" }
+      ]
+    },
+    {
+      "rule_id": "P-COMPETE-03",
+      "risk_type": "competition",
+      "sign": "比价",
+      "when_all": ["prompt_multi_vendor_compare"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "客户在多方案之间横向比价，采购对象尚未锁定",
+      "question": "客户还在看别家吗？",
+      "judge_text": "比价",
+      "source": "risk_agent.py L93「比价」",
+      "implementability": "regex",
+      "delta_vs_seed": "narrower",
+      "seed_rule": "R-COMPETE-01",
+      "notes": "与 competitor_active 的『比选/报价』重叠，但『比价/询价/多家』是更明确的横向比较语义。",
+      "gaps": [
+        { "question": "各方案报价区间与差异", "ask_whom": "采购专员" }
+      ]
+    },
+    {
+      "rule_id": "P-COMPETE-04",
+      "risk_type": "competition",
+      "sign": "自研声音",
+      "when_all": ["self_build"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "客户内部出现自研/自建替代路线",
+      "question": "客户还在看别家吗？",
+      "judge_text": "自研声音",
+      "source": "risk_agent.py L93「自研声音」；直接复用 seed 的 self_build 信号",
+      "implementability": "regex",
+      "delta_vs_seed": "same",
+      "seed_rule": "R-COMPETE-02",
+      "notes": "金标里 competition 的 onset 有 4 次与 competition.selfbuild 字段同 seq 出现（case_02/case_09），但金标把 present 的证据记在 competition.competitors/assessment 上，说明『自研』在标签里是背景而不是判据。",
+      "gaps": [
+        { "question": "自研方案的人力与时间成本", "ask_whom": "技术负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-COMPETE-05",
+      "risk_type": "competition",
+      "sign": "两向禁则：提过竞品≠风险；没听说≠没竞争",
+      "when_all": [],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "竞争风险需要『客户仍在比较』的行为证据，不能由『提及竞品』或『未提及竞品』单独推出",
+      "question": "客户还在看别家吗？",
+      "judge_text": "不能算：提过竞品就算风险；或没听说就当没竞争",
+      "source": "risk_agent.py L93 + L122 原则 4",
+      "implementability": "constraint-only",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "disabled": true,
+      "disable_reason": "这是双向约束（禁则），不是触发条件，when_all/when_any 为空会让 RuleEngine 无条件触发。必须从触发规则集中过滤掉，实现为判定后置的校验：competition 写 present 时要求证据是『客户仍在比较』的行为，而不是『提及竞品』。",
+      "notes": "这条是双向约束，seed 里没有对应机制。实践含义：competition 的 absent 只有在『已确认无其他厂商参与』时才能写；『没提过』应写 uncertain/absent 的口径需按项目规范重新定义（见 status_scale.conflict）。",
+      "gaps": [
+        { "question": "是否还有其他厂商接触", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-TIME-01",
+      "risk_type": "timeline",
+      "sign": "范围变大",
+      "when_all": ["prompt_scope_expand"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "交付范围在推进中扩大，原时间窗不再成立",
+      "question": "客户要的时间，条件来得及吗？",
+      "judge_text": "范围变大",
+      "source": "risk_agent.py L94「范围变大」",
+      "implementability": "regex",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "gaps": [
+        { "question": "扩大后的范围与新增工作量", "ask_whom": "业务负责人" },
+        { "question": "客户节点是否随范围调整", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-TIME-02",
+      "risk_type": "timeline",
+      "sign": "里程碑后移",
+      "when_all": ["prompt_milestone_slip"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "已约定的节点被整体推后，进度出现实质性偏移",
+      "question": "客户要的时间，条件来得及吗？",
+      "judge_text": "里程碑后移",
+      "source": "risk_agent.py L94「里程碑后移」",
+      "implementability": "regex",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "notes": "必须与历史节点对比才能判定（禁则『只看单条，不跟前面比』），单条正则只能召回候选。",
+      "gaps": [
+        { "question": "原节点与新节点、后移原因", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-TIME-03",
+      "risk_type": "timeline",
+      "sign": "会议连续取消",
+      "when_all": ["prompt_meeting_cancelled"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "关键会议被连续取消，客户侧推进意愿与可用时间都在下降",
+      "question": "客户要的时间，条件来得及吗？",
+      "judge_text": "会议连续取消",
+      "source": "risk_agent.py L94「会议连续取消」",
+      "implementability": "needs-counter",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "notes": "『连续』是计数条件（≥2 次），正则只能召回单次事件，必须在跨 seq 层做计数，无法用单条规则表达。",
+      "gaps": [
+        { "question": "连续取消的原因与下次时间", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-REL-01",
+      "risk_type": "relationship",
+      "sign": "关键人调岗",
+      "when_all": ["prompt_key_person_change"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "推动项目的关键人发生岗位变动，推动力可能中断",
+      "question": "关键人还在推吗？",
+      "judge_text": "关键人调岗",
+      "source": "risk_agent.py L95「关键人调岗」",
+      "implementability": "regex",
+      "delta_vs_seed": "same-signal-different-type",
+      "seed_rule": "R-OTHER-01",
+      "notes": "口径冲突：seed 把 key_person_change 归到 risk_type=other（『五类之外可单列其他』），prompt 归到客户关系。项目 docs/02 §1.4 第 5 条又明确『没有其他类，不允许新增类别』——三者需要业务裁决，这是本次抽取发现的唯一分类级冲突。",
+      "gaps": [
+        { "question": "调岗时间点与接任人选", "ask_whom": "业务负责人" },
+        { "question": "接任者是否知晓本项目", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-REL-02",
+      "risk_type": "relationship",
+      "sign": "口头支持不落地",
+      "when_all": ["prompt_conditional_support"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "支持停留在口头且附带条件，未见向内部推进的动作",
+      "question": "关键人还在推吗？",
+      "judge_text": "口头支持不落地",
+      "source": "risk_agent.py L95「口头支持不落地」",
+      "implementability": "weak-regex",
+      "delta_vs_seed": "narrower",
+      "seed_rule": "R-REL-02",
+      "notes": "『不落地』的判定依赖『承诺后无后续动作』，跨 seq 才可判；单条正则只能召回『条件式支持』这一半。",
+      "gaps": [
+        { "question": "条件具体指什么、谁来判断满足", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-REL-03",
+      "risk_type": "relationship",
+      "sign": "响应变慢",
+      "when_all": ["prompt_slow_response"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "客户侧响应节奏变慢，信任与优先级可能在下降",
+      "question": "关键人还在推吗？",
+      "judge_text": "响应变慢",
+      "source": "risk_agent.py L95「响应变慢」",
+      "implementability": "regex+trend",
+      "delta_vs_seed": "narrower",
+      "seed_rule": "R-REL-01",
+      "notes": "seed 的 busy_postpone 只覆盖『忙/下次再说』；『变慢』需要与 cadence（days_since_last_change）对比，属趋势判定。",
+      "gaps": [
+        { "question": "最近一次主动联系的时间与内容", "ask_whom": "业务负责人" }
+      ]
+    },
+    {
+      "rule_id": "P-EXCL-01",
+      "risk_type": null,
+      "sign": "技术类不进五类（负向规则）",
+      "when_all": ["tech_background_only"],
+      "when_any": [],
+      "unless": [],
+      "level": null,
+      "level_reason": null,
+      "explanation": "命中技术类信号时，不得据此判出任何一类业务风险，只能作为背景事实写进 claim",
+      "question": "—（排除条款，不产生风险）",
+      "judge_text": "技术验证失败、OCR/ASR、系统集成、架构、数据安全合规不属于五类业务风险",
+      "source": "risk_agent.py L97-98",
+      "implementability": "as-guard",
+      "delta_vs_seed": "new",
+      "seed_rule": null,
+      "disabled": true,
+      "disable_reason": "这是一条拦截规则，不是触发规则，risk_type 为空。RuleEngine 会把它当普通规则触发，RiskAgent 会因 risk_type=None 生成空类风险。合并前必须过滤掉（filter by disabled 或 implementability=='as-guard'）。实现应放在判定后置的 guard 里：若某类风险的全部证据都只来自 verification./integration./solution./acceptance. 前缀，则该类降级为 uncertain 而非 present。对应项目已有的 src/governance/fact_guard.py。",
+      "gaps": []
+    }
+  ],
+  "gap_defaults": {
+    "budget": [{ "question": "预算额度 / 上会日期 / 审批人", "ask_whom": "财务负责人 / 采购专员" }],
+    "decision_chain": [{ "question": "最终决策人 / 评审节点 / 采购·法务参与情况", "ask_whom": "业务负责人" }],
+    "competition": [{ "question": "竞品名称与进展 / 客户选型标准", "ask_whom": "业务负责人 / 工程师" }],
+    "timeline": [{ "question": "目标节点 / 关键前置条件", "ask_whom": "业务负责人" }],
+    "relationship": [{ "question": "关键人当前状态 / 后续推动人", "ask_whom": "业务负责人" }]
+  },
+  "conflicts_with_project": [
+    {
+      "id": "C1",
+      "topic": "absent 的语义",
+      "prompt": "absent = 本时点无明显风险",
+      "project": "absent = 资料明确排除；资料完全没提必须写 uncertain（docs/02 §2.4、§6）",
+      "impact": "会把『没提到』判成 absent。金标实测 budget/decision_chain 从未出现 absent，competition/timeline/relationship 从未出现 uncertain。"
+    },
+    {
+      "id": "C2",
+      "topic": "level 的口径",
+      "prompt": "逐类各自给 low/medium/high/critical，且四档无判据",
+      "project": "level 是快照级：一个整体等级，present/uncertain 共用，absent 一律 low（docs/02 §2.5，354/354 一致）",
+      "impact": "逐类定级必然违反校验项 V7；且缺判据会导致等级与金标大幅偏离（金标 critical 占 102/354）。"
+    },
+    {
+      "id": "C3",
+      "topic": "关键人调岗的归类",
+      "prompt": "归入『客户关系』",
+      "project": "seed 规则 R-OTHER-01 归入 other；docs/02 §1.4 又规定不允许 other 类",
+      "impact": "同一信号在三处有三种归属，需业务裁决后才能实现。"
+    },
+    {
+      "id": "C4",
+      "topic": "证据可否引用 new_facts",
+      "prompt": "依据可引用 changes[].evidence 或 new_facts 原文（L113）",
+      "project": "只有 changes[].evidence 是可引用原文，new_facts 是摘要（docs/02 §1.2、V4）",
+      "impact": "violates 证据可回溯校验；蒸馏时会把摘要当原文固化。"
+    }
+  ]
+}
