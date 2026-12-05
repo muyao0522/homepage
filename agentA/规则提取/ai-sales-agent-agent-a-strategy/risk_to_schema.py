@@ -36,7 +36,7 @@ budget / decision_chain / competition / timeline / relationship
 
 用法
 ----
-python risk_to_schema.py case_05_risk_merged.txt 01_训练集/case_05
+python risk_to_schema.py case_05_risk_merged.txt <数据根>/01_训练集/case_05
 python risk_to_schema.py out.txt features.jsonl -o risk_predictions.jsonl
 python risk_to_schema.py out.txt features.jsonl --overwrite
 python risk_to_schema.py out.txt features.jsonl --strict
@@ -559,7 +559,7 @@ def main() -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "示例：\n"
-            "  python risk_to_schema.py case_05_risk_merged.txt 01_训练集/case_05\n"
+            "  python risk_to_schema.py case_05_risk_merged.txt <数据根>/01_训练集/case_05\n"
             "  python risk_to_schema.py out.txt features.jsonl -o risk_predictions.jsonl\n"
             "  python risk_to_schema.py out.txt features.jsonl --strict\n"
         ),

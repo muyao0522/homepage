@@ -52,8 +52,8 @@ features.jsonl 可能在运行期间被追加新的 seq。主线程在分发每�
 
 用法
 ----
-python risk_agent.py 01_训练集/case_01
-python risk_agent.py 01_训练集/case_01/features.jsonl
+python risk_agent.py case_01
+python risk_agent.py <数据根>/01_训练集/case_01/features.jsonl
 python risk_agent.py case_06
 python risk_agent.py case_06 --output my_risks.txt
 python risk_agent.py case_06 --watch            # 持续等待文件里新增的 seq
@@ -321,9 +321,9 @@ def resolve_features(arg: str) -> Path:
     """把命令行参数解析成 features.jsonl 的路径。
 
     支持三种写法：
-      1. case 目录：       01_训练集/case_01
-      2. features 文件：   01_训练集/case_01/features.jsonl
-      3. 纯 case_id：     case_06（自动在 01_训练集 / 02_学生测试集 下查找）
+      1. case 目录：       <数据根>/01_训练集/case_01
+      2. features 文件：   <数据根>/01_训练集/case_01/features.jsonl
+      3. 纯 case_id：     case_06（自动在测试数据根的 01_训练集 / 02_学生测试集 下查找）
     """
     raw = Path(arg).expanduser()
     here = Path(__file__).resolve().parent
@@ -335,9 +335,10 @@ def resolve_features(arg: str) -> Path:
         if candidate.is_file():
             return candidate.resolve()
 
-    # 再按 case_id 尝试：在当前目录和脚本目录下搜索两个数据集目录。
+    # 再按 case_id 尝试：当前目录、脚本目录、外部测试数据根。
     case_id = arg.strip().rstrip("/")
-    for root in (Path.cwd(), here):
+    external_root = here.parents[2] / "测试数据" / "北科大_商机风险诊断_学生包_V3_6+2"
+    for root in (Path.cwd(), here, external_root):
         for split in ("01_训练集", "02_学生测试集"):
             candidate = root / split / case_id / "features.jsonl"
             if candidate.is_file():
@@ -968,7 +969,7 @@ def main() -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "示例：\n"
-            "  python risk_agent.py 01_训练集/case_01\n"
+            "  python risk_agent.py case_01\n"
             "  python risk_agent.py case_06\n"
             "  python risk_agent.py case_06 --output my_risks.txt\n"
             "  python risk_agent.py case_06 --watch\n"

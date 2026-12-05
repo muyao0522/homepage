@@ -23,7 +23,7 @@ test_all_cases.py
 
 产物
 ----
-默认写到 ./test_runs/<case_id>/：
+默认写到 <repo>/test_runs_agent/<case_id>/：
   agent_output.txt        risk_agent.py 的文本结果
   risk_predictions.jsonl  转换后的 schema JSONL
   agent.log / convert.log 两个阶段的标准输出与错误
@@ -50,7 +50,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 AGENT_SCRIPT = ROOT / "risk_agent.py"
 CONVERT_SCRIPT = ROOT / "risk_to_schema.py"
-DEFAULT_DATASET = ROOT / "01_训练集"
+DATA_ROOT = ROOT.parents[2] / "测试数据" / "北科大_商机风险诊断_学生包_V3_6+2"
+DEFAULT_DATASET = DATA_ROOT / "01_训练集"
 
 CATEGORY_KEYS = {
     "预算": "budget",
@@ -376,8 +377,8 @@ def main() -> int:
     parser.add_argument(
         "--workdir",
         type=Path,
-        default=ROOT / "test_runs",
-        help="产物目录（默认 ./test_runs）",
+        default=ROOT.parents[2] / "test_runs_agent",
+        help="产物目录（默认 <repo>/test_runs_agent）",
     )
     parser.add_argument(
         "--only",
