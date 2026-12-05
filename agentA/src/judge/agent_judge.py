@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""判定层适配：直接调用 `规则提取/ai-sales-agent-agent-a-strategy` 的逐帧 Agent。
+"""判定层适配：直接调用 `src/risk_core` 的逐帧 Agent。
 
 与分类层协作：
 - 只对「候选类别」调用模型；候选外的类别直接 absent（省调用、防误报）；
@@ -12,16 +12,11 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-ROOT = Path(__file__).resolve().parents[2]          # agentA/
-AGENT_DIR = ROOT / "规则提取" / "ai-sales-agent-agent-a-strategy"
-if str(AGENT_DIR) not in sys.path:
-    sys.path.insert(0, str(AGENT_DIR))
-
-import risk_agent as ra  # noqa: E402
+from src.risk_core import risk_agent as ra  # noqa: E402
+from src.risk_core import risk_router  # noqa: E402
 
 # ---- 判定口径校准（只加判据，不改六行输出格式；JUDGE_CALIBRATE=0 可关闭）----
 _GUIDE_PATCH = {
@@ -209,7 +204,6 @@ def judge_case(
 
 def candidates_from_router(case_dir: str | Path) -> Dict[int, Set[str]]:
     """用分类层（L1+L3+L4）生成每帧的候选类别。"""
-    from src.classify.router import route_change
     from src.memory.loader import load_case
 
     frames, _ = load_case(case_dir)
@@ -217,7 +211,7 @@ def candidates_from_router(case_dir: str | Path) -> Dict[int, Set[str]]:
     for frame in frames:
         cats: Set[str] = set()
         for ch in frame.changes:
-            res = route_change(frame.seq, ch.idx, ch.field, ch.quote, ch.new_text)
+            res = risk_router.route_change(frame.seq, ch.idx, ch.field, ch.quote, ch.new_text)
             cats.update(c.risk_type for c in res.candidates)
         out[frame.seq] = cats
     return out

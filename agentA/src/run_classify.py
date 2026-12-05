@@ -16,7 +16,8 @@ from typing import Any, Dict, List
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.classify.router import CN, RISK_TYPES, route_change  # noqa: E402
+from src.risk_core import risk_router  # noqa: E402
+CN, RISK_TYPES, route_change = risk_router.CN, risk_router.RISK_TYPES, risk_router.route_change
 from src.memory.loader import Frame, load_case  # noqa: E402
 
 

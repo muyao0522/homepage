@@ -3,89 +3,26 @@
 """
 risk_agent.py
 =============
-逐 seq 的商机风险诊断 Agent（单文件、命令行、仅依赖 Python 标准库）。
+五类商机风险的判定库（被 agentA/src/judge 调用）。
 
-它做什么
---------
-1. 读取某个 case 的 features.jsonl；
-2. 为五类业务风险（预算、决策链、竞争、时间进度、客户关系）各启动一个
-   工作线程，每个线程只负责询问、跟踪其中的一类风险；
-3. 主线程按 seq 顺序分发：对每个 seq，把同一个 seq 同时投递给 5 个线程，
-   等 5 个线程都返回后，再组装并写出这个 seq 的完整结果；
-4. 每个线程都保留自己此前的风险输出（按 seq 累积），因此同一类风险跨
-   seq 的判断是连续的；线程之间互不共享判断历史；
-5. 结果同时写入文本文件（默认 <case_id>_risk_content.txt）并打印到标准
-   输出，便于边跑边看。
+职责：
+- 构造单类风险的 prompt；
+- 调用 DeepSeek；
+- 解析并校验六行输出；
+- 提供状态/确定性/证据校验所需的常量与工具函数。
 
-动态 seq
---------
-features.jsonl 可能在运行期间被追加新的 seq。主线程在分发每个 seq 之前都
-会检查文件变化，发现新增行就继续排进分发队列；加 --watch 时，在当前 seq
-全部处理完后还会持续轮询等待新增 seq，直到 Ctrl-C。不加 --watch 时，处理
-完启动时已有的 seq 后正常退出（运行期间追加的 seq 仍会被处理）。
-
-线程模型
---------
-主线程（分发器）                5 个工作线程
-  seq 1 ─┬─> 预算线程 ──┐
-         ├─> 决策链线程 ─┤
-         ├─> 竞争线程 ───┼─> 5 个区块全部返回后才写出 seq 1
-         ├─> 时间进度线程┤
-         └─> 客户关系线程┘
-  seq 2 ...（继续使用同一批线程）
-
-每个 seq 对应一个批次（_Batch）：5 个线程各交一个区块，主线程在批次
-屏障上等待，保证结果文件中每个 seq 的五个区块完整、按固定顺序排列。
-
-设计约束
---------
-- 只依赖 Python 标准库（不依赖 openai / python-dotenv），可直接运行；
-- 默认只新增一个结果文本文件，不修改或删除项目里的现有文件；
-  如果目标文件已存在，默认拒绝覆盖，需要显式加 --overwrite；
-- API 配置从脚本同目录的 .env（或当前目录的 .env）读取：
-      DEEPSEEK_API_KEY
-      DEEPSEEK_BASE_URL   （可省略，默认 https://api.deepseek.com）
-      DEEPSEEK_MODEL      （可省略，默认 deepseek-flash）
-- 已存在的同名环境变量优先于 .env，便于临时覆盖；
-- 请求显式设置 thinking=disabled：deepseek-flash 的思考 token 会计入
-  max_tokens，思考过长时 content 可能为空。
-
-用法
-----
-python risk_agent.py case_01
-python risk_agent.py <数据根>/01_训练集/case_01/features.jsonl
-python risk_agent.py case_06
-python risk_agent.py case_06 --output my_risks.txt
-python risk_agent.py case_06 --watch            # 持续等待文件里新增的 seq
-python risk_agent.py case_01 --dry-run          # 只打印 5 个请求，不调用 API
-
-输出
-----
-- 终端仍按 seq 顺序实时打印，便于边跑边看；
-- 结果文件（只有一个）在全部 seq 结束后按“风险类别”重新组织：
-  预算、决策链、竞争、时间进度、客户关系五个大节，每节内按 seq 升序
-  排列该类别在各 seq 的区块。中途 Ctrl-C 或出错时，也会把已完成的记录
-  按同样格式写入文件。
-- 每个区块六个字段：类型、状态、确定性、等级、依据、缺口。
-  - 状态：生命周期，取 出现 / 存续 / 转变 / 消除 / 无；
-  - 确定性：恢复的证据维度，取 present / uncertain / absent。
-- 依据里的 seq N「原文」会校验能否在 features 原文中逐字找到。
+不包含 CLI、文件落盘和多线程调度；分类候选由同目录 risk_router.py 提供。
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 import os
-import queue
 import re
 import sys
-import threading
 import time
 import urllib.error
 import urllib.request
-from collections import deque
-from datetime import datetime
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -172,7 +109,6 @@ DEFAULT_BASE_URL = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-flash"
 
 # --watch 模式轮询 features.jsonl 的默认间隔（秒）。
-DEFAULT_POLL_INTERVAL = 2.0
 
 # 这些 HTTP 状态码通常是瞬时的，值得重试；401/403/400 等直接报错。
 RETRY_HTTP_STATUS = {429, 500, 502, 503, 504}
@@ -317,37 +253,6 @@ def load_env() -> Path | None:
     return None
 
 
-def resolve_features(arg: str) -> Path:
-    """把命令行参数解析成 features.jsonl 的路径。
-
-    支持三种写法：
-      1. case 目录：       <数据根>/01_训练集/case_01
-      2. features 文件：   <数据根>/01_训练集/case_01/features.jsonl
-      3. 纯 case_id：     case_06（自动在测试数据根的 01_训练集 / 02_学生测试集 下查找）
-    """
-    raw = Path(arg).expanduser()
-    here = Path(__file__).resolve().parent
-
-    # 先按“路径”尝试：cwd 相对路径、脚本目录相对路径。
-    for candidate in (raw, here / raw):
-        if candidate.is_dir():
-            candidate = candidate / "features.jsonl"
-        if candidate.is_file():
-            return candidate.resolve()
-
-    # 再按 case_id 尝试：当前目录、脚本目录、外部测试数据根。
-    case_id = arg.strip().rstrip("/")
-    external_root = here.parents[2] / "测试数据" / "北科大_商机风险诊断_学生包_V3_6+2"
-    for root in (Path.cwd(), here, external_root):
-        for split in ("01_训练集", "02_学生测试集"):
-            candidate = root / split / case_id / "features.jsonl"
-            if candidate.is_file():
-                return candidate.resolve()
-
-    raise FileNotFoundError(
-        f"找不到 {arg!r} 对应的 features.jsonl。"
-        "请传 case 目录、features.jsonl 路径或 case_id（例如 case_06）。"
-    )
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -389,53 +294,6 @@ def read_rows(path: Path) -> list[dict]:
     return rows
 
 
-class RowSource:
-    """features.jsonl 的行来源，支持运行期间动态追加的 seq。
-
-    主线程是唯一修改 rows 的线程；工作线程只读取已经被分发出去的
-    rows[:index + 1] 前缀。主线程等待批次完成时不会改动 rows，所以前缀
-    始终稳定，不需要额外加锁。
-    """
-
-    def __init__(self, path: Path, rows: list[dict]):
-        self.path = path
-        self.rows = list(rows)
-        self._signature = self._stat_signature()
-
-    def _stat_signature(self) -> tuple[int, int]:
-        try:
-            stat = self.path.stat()
-        except OSError as exc:
-            raise ValueError(f"无法读取 {self.path}：{exc}") from exc
-        return (stat.st_mtime_ns, stat.st_size)
-
-    def poll(self) -> list[dict]:
-        """返回新增的 seq 行；没有变化返回空列表。
-
-        文件可能正被追加（最后一行只写了一半），解析失败时只告警并等下一轮，
-        不打断已在进行的诊断。
-        """
-        signature = self._stat_signature()
-        if signature == self._signature:
-            return []
-
-        try:
-            rows = read_rows(self.path)
-        except ValueError as exc:
-            print(f"    [警告] {self.path} 暂时无法解析，稍后重试：{exc}", file=sys.stderr)
-            return []
-
-        if len(rows) < len(self.rows):
-            raise ValueError(
-                f"{self.path} 的行数从 {len(self.rows)} 减少到 {len(rows)}，拒绝继续"
-            )
-        if rows[: len(self.rows)] != self.rows:
-            raise ValueError(f"{self.path} 中已处理过的 seq 内容被改写，拒绝继续")
-
-        new_rows = rows[len(self.rows):]
-        self.rows = rows
-        self._signature = signature
-        return new_rows
 
 
 # ---------------------------------------------------------------------------
@@ -813,408 +671,22 @@ def check_content(
 # 线程：每个风险一个工作线程；每个 seq 一个批次屏障
 # ---------------------------------------------------------------------------
 
-class _Batch:
-    """一个 seq 的并发批次：5 个线程各交一个区块，主线程等待全部完成。"""
-
-    def __init__(self, index: int, rows: list[dict]):
-        self.index = index
-        self.seq = rows[index].get("seq")
-        self.rows = rows
-        self.results: dict[str, str] = {}
-        self.errors: dict[str, BaseException] = {}
-        self._remaining = len(CATEGORIES)
-        self._lock = threading.Lock()
-        self._done = threading.Event()
-
-    def finish(
-        self,
-        category: str,
-        content: str | None = None,
-        error: BaseException | None = None,
-    ) -> None:
-        with self._lock:
-            if error is not None:
-                self.errors[category] = error
-            else:
-                self.results[category] = content or ""
-            self._remaining -= 1
-            if self._remaining == 0:
-                self._done.set()
-
-    def wait(self) -> None:
-        self._done.wait()
 
 
-class RiskWorker(threading.Thread):
-    """只负责一类风险的工作线程；按 seq 顺序消费任务。"""
-
-    def __init__(self, category: str, api_key: str, base_url: str, model: str):
-        super().__init__(name=f"risk-{category}", daemon=True)
-        self.category = category
-        self.api_key = api_key
-        self.base_url = base_url
-        self.model = model
-        self.tasks: queue.Queue[tuple[_Batch, int] | None] = queue.Queue()
-        self.history: list[str] = []
-        self.done_count = 0
-
-    def submit(self, batch: _Batch, index: int) -> None:
-        self.tasks.put((batch, index))
-
-    def stop(self) -> None:
-        self.tasks.put(None)
-
-    def run(self) -> None:
-        while True:
-            item = self.tasks.get()
-            try:
-                if item is None:
-                    return
-                batch, index = item
-                try:
-                    content = self._ask(batch, index)
-                except Exception as exc:  # noqa: BLE001 - 交回主线程统一报错
-                    batch.finish(self.category, error=exc)
-                else:
-                    self.history.append(
-                        f"【seq {batch.seq} 的{self.category}风险输出】\n{content}"
-                    )
-                    self.done_count += 1
-                    batch.finish(self.category, content=content)
-            finally:
-                self.tasks.task_done()
-
-    def last_state(self) -> str:
-        """此前最后一个 seq 的状态；还没有历史时视为初始「无」。"""
-        for content in reversed(self.history):
-            state = parse_fields(content).get("状态")
-            if state in RISK_STATES:
-                return state
-        return "无"
-
-    def _ask(self, batch: _Batch, index: int) -> str:
-        previous_state = self.last_state()
-        messages = build_messages(
-            batch.rows,
-            self.history,
-            index,
-            self.category,
-            previous_state,
-        )
-        response = call_model(
-            messages,
-            self.api_key,
-            self.base_url,
-            self.model,
-            label=self.category,
-        )
-        content, usage = extract_content(response)
-        content = clean_content(content)
-        check_content(
-            content,
-            batch.seq,
-            self.category,
-            previous_state,
-            batch.rows,
-            index,
-        )
-
-        if usage:
-            print(
-                "    [{cat}] seq {seq} tokens: prompt={prompt}, completion={completion}".format(
-                    cat=self.category,
-                    seq=batch.seq,
-                    prompt=usage.get("prompt_tokens", "?"),
-                    completion=usage.get("completion_tokens", "?"),
-                ),
-                file=sys.stderr,
-            )
-        return content
 
 
-def assemble_output(batch: _Batch) -> str:
-    """把 5 个线程的区块按固定顺序拼成一个 seq 的结果。"""
-    missing = [category for category in CATEGORIES if category not in batch.results]
-    if missing:
-        raise RuntimeError(f"seq {batch.seq} 缺少风险区块：{'、'.join(missing)}")
-    return "\n\n".join(batch.results[category].strip() for category in CATEGORIES)
 
 
 # ---------------------------------------------------------------------------
 # 输出
 # ---------------------------------------------------------------------------
 
-def output_header(case_id: str, features_path: Path, model: str) -> str:
-    """结果文件的头部信息。"""
-    return (
-        f"商机风险诊断：{case_id}\n"
-        f"数据文件：{features_path}\n"
-        f"模型：{model}\n"
-        f"并发：5 个风险线程（{'、'.join(CATEGORIES)}），每个 seq 五类风险并行判断\n"
-        f"状态值：{' / '.join(RISK_STATES)}\n"
-        f"确定性：{' / '.join(CERTAINTY_VALUES)}\n"
-        f"排版：按风险类别分组（五个大节），组内按 seq 升序\n"
-        f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
-        f"{'=' * 72}\n\n"
-    )
 
 
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
-def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="逐 seq 读取 features.jsonl，5 个线程并行输出五类商机风险内容。",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "示例：\n"
-            "  python risk_agent.py case_01\n"
-            "  python risk_agent.py case_06\n"
-            "  python risk_agent.py case_06 --output my_risks.txt\n"
-            "  python risk_agent.py case_06 --watch\n"
-            "  python risk_agent.py case_01 --dry-run\n"
-        ),
-    )
-    parser.add_argument(
-        "case",
-        help="case 目录、features.jsonl 路径或 case_id（例如 case_06）",
-    )
-    parser.add_argument(
-        "-o",
-        "--output",
-        type=Path,
-        help="结果文本文件路径；省略时默认 <case_id>_risk_content.txt",
-    )
-    parser.add_argument(
-        "--overwrite",
-        action="store_true",
-        help="允许覆盖已存在的输出文件",
-    )
-    parser.add_argument(
-        "--model",
-        help="覆盖 .env 中的 DEEPSEEK_MODEL",
-    )
-    parser.add_argument(
-        "--watch",
-        action="store_true",
-        help="当前 seq 处理完后继续轮询 features.jsonl，等待新增 seq（Ctrl-C 退出）",
-    )
-    parser.add_argument(
-        "--poll-interval",
-        type=float,
-        default=DEFAULT_POLL_INTERVAL,
-        help=f"--watch 的轮询间隔秒数（默认 {DEFAULT_POLL_INTERVAL}）",
-    )
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="只打印第 1 个 seq 的 5 个请求，不调用 API",
-    )
-    args = parser.parse_args()
-
-    # 1. 读取 case 的 features。
-    try:
-        features_path = resolve_features(args.case)
-        rows = read_rows(features_path)
-    except (FileNotFoundError, ValueError) as exc:
-        print(f"错误：{exc}", file=sys.stderr)
-        return 2
-
-    case_id = str(rows[0]["case_id"])
-    print(f"case：{case_id}", file=sys.stderr)
-    print(f"features：{features_path}", file=sys.stderr)
-    print(f"seq 数：{len(rows)}（seq {rows[0]['seq']} → {rows[-1]['seq']}）", file=sys.stderr)
-    print(f"线程：{len(CATEGORIES)} 个风险线程（{'、'.join(CATEGORIES)}）", file=sys.stderr)
-
-    # dry-run 只构造第 1 个 seq 的 5 个请求，方便检查 prompt 和历史拼接。
-    if args.dry_run:
-        for category in CATEGORIES:
-            messages = build_messages(rows, [], 0, category)
-            print(f"===== DRY RUN：第 1 个 seq 的【{category}】请求 =====")
-            print("[system]\n" + messages[0]["content"])
-            print("\n[user]\n" + messages[1]["content"])
-            print()
-        return 0
-
-    # 2. 读取 API 配置。
-    env_path = load_env()
-    api_key = (os.getenv("DEEPSEEK_API_KEY") or "").strip()
-    base_url = (os.getenv("DEEPSEEK_BASE_URL") or "").strip() or DEFAULT_BASE_URL
-    model = (args.model or os.getenv("DEEPSEEK_MODEL") or "").strip() or DEFAULT_MODEL
-
-    if env_path:
-        print(f".env：{env_path}", file=sys.stderr)
-    if not api_key:
-        print("错误：DEEPSEEK_API_KEY 为空或未配置。", file=sys.stderr)
-        print(
-            f"请把 .env 放在 {Path(__file__).resolve().parent} 或当前目录，并填写：",
-            file=sys.stderr,
-        )
-        print("  DEEPSEEK_API_KEY=sk-...", file=sys.stderr)
-        print("  DEEPSEEK_BASE_URL=https://api.deepseek.com", file=sys.stderr)
-        print("  DEEPSEEK_MODEL=deepseek-flash", file=sys.stderr)
-        return 2
-
-    print(f"模型：{model}；接口：{api_endpoint(base_url)}", file=sys.stderr)
-
-    # 3. 结果文本文件：默认写到当前目录的 <case_id>_risk_content.txt。
-    #    仍然打印到 stdout；默认拒绝覆盖已有文件，避免误删/误改。
-    output_path = args.output or (Path.cwd() / f"{case_id}_risk_content.txt")
-    if output_path.exists() and not args.overwrite:
-        print(
-            f"错误：输出文件已存在：{output_path}；如要覆盖请加 --overwrite",
-            file=sys.stderr,
-        )
-        return 2
-    try:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_handle = output_path.open("w", encoding="utf-8")
-    except OSError as exc:
-        print(f"错误：无法写入 {output_path}：{exc}", file=sys.stderr)
-        return 2
-    output_handle.write(output_header(case_id, features_path, model))
-    output_handle.flush()
-    print(f"结果文件：{output_path.resolve()}（结束时按风险类别分组写入）", file=sys.stderr)
-
-    # 4. 启动 5 个风险线程，主线程按 seq 分发。
-    workers = [
-        RiskWorker(category, api_key, base_url, model) for category in CATEGORIES
-    ]
-    for worker in workers:
-        worker.start()
-
-    source = RowSource(features_path, rows)
-    pending: deque[int] = deque(range(len(source.rows)))
-    completed = 0
-    current_seq: object = None
-    waiting_notice = False
-
-    # 结果先按风险类别攒在内存里，全部结束后（或中断时）再统一写文件，
-    # 这样文件可以按风险分组，而不是按 seq 交错排列。
-    collected: dict[str, list[tuple[object, str, str, str]]] = {
-        category: [] for category in CATEGORIES
-    }
-
-    def write_grouped_output() -> None:
-        """把已收集的区块按风险类别分组写入结果文件。"""
-        for order, category in enumerate(CATEGORIES, 1):
-            items = sorted(collected[category], key=lambda item: int(item[0]))
-            output_handle.write(f"{'#' * 72}\n")
-            output_handle.write(
-                f"【风险类别 {order}/{len(CATEGORIES)}：{category}】"
-                f"共 {len(items)} 个 seq\n"
-            )
-            output_handle.write(f"{'#' * 72}\n\n")
-            if not items:
-                output_handle.write("（无记录）\n\n")
-                continue
-            for seq, date, stage, content in items:
-                output_handle.write(
-                    f"===== seq {seq} | {date} | {stage} =====\n{content}\n\n"
-                )
-        output_handle.flush()
-
-    try:
-        while True:
-            # seq 可能动态增长：每次分发前都检查文件是否追加了新行。
-            new_rows = source.poll()
-            if new_rows:
-                start = len(source.rows) - len(new_rows)
-                pending.extend(range(start, len(source.rows)))
-                print(
-                    f"    检测到 {len(new_rows)} 个新增 seq："
-                    f"{new_rows[0].get('seq')} → {new_rows[-1].get('seq')}",
-                    file=sys.stderr,
-                )
-                waiting_notice = False
-
-            if pending:
-                index = pending.popleft()
-                row = source.rows[index]
-                current_seq = row.get("seq")
-                print(
-                    f"[seq {current_seq}] 分发给 {len(CATEGORIES)} 个风险线程"
-                    f"（已完成 {completed} 个 seq）...",
-                    file=sys.stderr,
-                )
-
-                # 同一个 seq 投递给全部 5 个线程，等齐 5 个区块再写出。
-                batch = _Batch(index, source.rows)
-                for worker in workers:
-                    worker.submit(batch, index)
-                batch.wait()
-
-                if batch.errors:
-                    category, error = next(iter(batch.errors.items()))
-                    raise RuntimeError(
-                        f"{category}线程处理 seq {current_seq} 失败：{error}"
-                    )
-
-                content = assemble_output(batch)
-                block = (
-                    f"===== seq {current_seq} | {row.get('date', '')} | "
-                    f"{row.get('stage_after', '')} =====\n{content}\n"
-                )
-                # 终端仍按 seq 实时输出，方便边跑边看。
-                print(block, flush=True)
-
-                # 文件按风险分组：每类各收一条，最后统一写出。
-                date_text = str(row.get("date", ""))
-                stage_text = str(row.get("stage_after", ""))
-                for category in CATEGORIES:
-                    collected[category].append(
-                        (
-                            current_seq,
-                            date_text,
-                            stage_text,
-                            batch.results[category].strip(),
-                        )
-                    )
-                completed += 1
-                continue
-
-            if not args.watch:
-                break
-
-            if not waiting_notice:
-                print(
-                    "当前 seq 已全部处理完；--watch 模式等待 features.jsonl "
-                    "新增 seq（Ctrl-C 退出）...",
-                    file=sys.stderr,
-                )
-                waiting_notice = True
-            time.sleep(max(args.poll_interval, 0.2))
-
-    except KeyboardInterrupt:
-        print(
-            f"\n已中断：完成 {completed} 个 seq；"
-            "已完成的记录会按风险分组写入结果文件。",
-            file=sys.stderr,
-        )
-        return 130
-    except Exception as exc:  # noqa: BLE001 - 顶层统一报错，保留已写结果
-        print(f"\n错误：处理 seq {current_seq} 时失败：{exc}", file=sys.stderr)
-        print(
-            f"已完成的记录会按风险分组写入结果文件：{output_path}",
-            file=sys.stderr,
-        )
-        return 1
-    finally:
-        for worker in workers:
-            worker.stop()
-        # API 请求可能还在阻塞，限时等待，daemon 线程允许进程直接退出。
-        for worker in workers:
-            worker.join(timeout=5)
-        try:
-            write_grouped_output()
-        except OSError as exc:
-            print(f"错误：写入结果文件失败：{exc}", file=sys.stderr)
-        output_handle.close()
-
-    print(f"\n完成：{case_id} 共 {completed} 个 seq。", file=sys.stderr)
-    print(f"结果已按风险分组写入：{output_path.resolve()}", file=sys.stderr)
-    return 0
 
 
 if __name__ == "__main__":

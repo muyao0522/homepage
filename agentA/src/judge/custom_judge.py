@@ -11,7 +11,6 @@ from __future__ import annotations
 import threading
 from typing import Any, Dict, List, Set
 
-from src.classify.router import route_change
 from src.judge import agent_judge as aj
 
 CATEGORIES = aj.CATEGORIES
@@ -39,7 +38,7 @@ def candidates_for_frame(row: dict) -> Set[str]:
     """分类层：这条拜访的变化项涉及哪些风险类。"""
     categories: Set[str] = set()
     for index, change in enumerate(row.get("changes", [])):
-        result = route_change(
+        result = aj.risk_router.route_change(
             int(row["seq"]),
             index,
             str(change.get("field") or ""),

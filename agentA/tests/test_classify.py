@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.classify.router import route_change  # noqa: E402
+from src.risk_core import risk_router  # noqa: E402
+route_change = risk_router.route_change
 
 
 class TestRouter(unittest.TestCase):

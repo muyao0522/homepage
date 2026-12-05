@@ -37,8 +37,6 @@ summary.json              全部 case 的结果汇总
 from __future__ import annotations
 
 import argparse
-import contextlib
-import io
 import json
 import os
 import re
@@ -48,7 +46,6 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-AGENT_SCRIPT = ROOT / "risk_agent.py"
 CONVERT_SCRIPT = ROOT / "risk_to_schema.py"
 DATA_ROOT = ROOT.parents[2] / "测试数据" / "北科大_商机风险诊断_学生包_V3_6+2"
 DEFAULT_DATASET = DATA_ROOT / "01_训练集"
@@ -141,58 +138,83 @@ def _mock_call_model(messages, api_key, base_url, model, label=""):
     }
 
 
-def run_agent_mock(case_dir: Path, output_path: Path, log_path: Path) -> int:
-    """在进程内以 mock 模型运行 risk_agent.main()，日志重定向到文件。"""
-    import risk_agent as agent
-
-    agent.call_model = _mock_call_model
-    os.environ["DEEPSEEK_API_KEY"] = "mock"
-
-    old_argv = sys.argv
-    sys.argv = [
-        "risk_agent.py",
-        str(case_dir),
-        "-o",
-        str(output_path),
-        "--overwrite",
-    ]
-    stdout, stderr = io.StringIO(), io.StringIO()
+def run_agent_case(case_dir: Path, output_path: Path, log_path: Path, mock: bool) -> int:
+    """用 risk_agent 库逐 seq、逐类运行；输出与转换器兼容的文本。"""
     try:
-        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-            rc = agent.main()
-    finally:
-        sys.argv = old_argv
+        from src.risk_core import risk_agent as ra
+    except ModuleNotFoundError:
+        import risk_agent as ra
 
+    features = case_dir / "features.jsonl"
+    try:
+        rows = ra.read_rows(features)
+    except Exception as exc:  # noqa: BLE001
+        log_path.write_text(f"读取 features 失败：{exc}\n", encoding="utf-8")
+        return 2
+
+    key = base = model = ""
+    if not mock:
+        ra.load_env()
+        key = (os.environ.get("DEEPSEEK_API_KEY") or "").strip()
+        if not key:
+            log_path.write_text("缺少 DEEPSEEK_API_KEY\n", encoding="utf-8")
+            return 2
+        base = (os.environ.get("DEEPSEEK_BASE_URL") or "").strip() or ra.DEFAULT_BASE_URL
+        model = (os.environ.get("DEEPSEEK_MODEL") or "").strip() or ra.DEFAULT_MODEL
+
+    histories = {category: [] for category in ra.CATEGORIES}
+    previous = {category: "无" for category in ra.CATEGORIES}
+    blocks: dict[int, dict[str, str]] = {}
+
+    try:
+        for index, row in enumerate(rows):
+            seq = int(row["seq"])
+            blocks[seq] = {}
+            for category in ra.CATEGORIES:
+                messages = ra.build_messages(
+                    rows, histories[category], index, category, previous[category]
+                )
+                if mock:
+                    response = _mock_call_model(messages, "", "", "", category)
+                else:
+                    response = ra.call_model(messages, key, base, model, label=category)
+                content, _usage = ra.extract_content(response)
+                content = ra.clean_content(content)
+                ra.check_content(content, seq, category, previous[category], rows, index)
+                blocks[seq][category] = content
+
+                fields = ra.parse_fields(content)
+                if fields.get("状态") in ra.RISK_STATES:
+                    previous[category] = fields["状态"]
+                histories[category].append(
+                    f"【seq {seq} 的{category}风险输出】\n{content}"
+                )
+    except Exception as exc:  # noqa: BLE001
+        log_path.write_text(f"运行失败：{type(exc).__name__}: {exc}\n", encoding="utf-8")
+        return 1
+
+    lines = [
+        f"商机风险诊断：{rows[0].get('case_id')}",
+        f"数据文件：{features}",
+        f"模型：{'mock' if mock else model}",
+        "",
+    ]
+    for row in rows:
+        seq = int(row["seq"])
+        lines.append(
+            f"===== seq {seq} | {row.get('date', '')} | {row.get('stage_after', '')} ====="
+        )
+        for category in ra.CATEGORIES:
+            lines.append(blocks[seq][category])
+            lines.append("")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text("\n".join(lines), encoding="utf-8")
     log_path.write_text(
-        stdout.getvalue() + "\n--- stderr ---\n" + stderr.getvalue(),
+        f"{'mock' if mock else 'real'}：{len(rows)} seqs，{len(rows) * len(ra.CATEGORIES)} 次判定\n",
         encoding="utf-8",
     )
-    return rc
-
-
-def run_agent_real(case_dir: Path, output_path: Path, log_path: Path, timeout: int) -> int:
-    command = [
-        sys.executable,
-        str(AGENT_SCRIPT),
-        str(case_dir),
-        "-o",
-        str(output_path),
-        "--overwrite",
-    ]
-    with log_path.open("w", encoding="utf-8") as handle:
-        try:
-            result = subprocess.run(
-                command,
-                cwd=ROOT,
-                stdout=handle,
-                stderr=subprocess.STDOUT,
-                timeout=timeout,
-                text=True,
-            )
-        except subprocess.TimeoutExpired:
-            handle.write(f"\n[test] 超时：{timeout}s\n")
-            return 124
-    return result.returncode
+    return 0
 
 
 # ---------------------------------------------------------------------------
@@ -452,8 +474,8 @@ def main() -> int:
             )
         return 0
 
-    if not AGENT_SCRIPT.is_file() or not CONVERT_SCRIPT.is_file():
-        log(f"错误：缺少脚本 {AGENT_SCRIPT} 或 {CONVERT_SCRIPT}")
+    if not CONVERT_SCRIPT.is_file():
+        log(f"错误：缺少脚本 {CONVERT_SCRIPT}")
         return 2
 
     args.workdir.mkdir(parents=True, exist_ok=True)
@@ -486,10 +508,7 @@ def main() -> int:
         else:
             label = "mock agent" if args.mock else "agent（真实 API）"
             log(f"    agent：运行 {label} ...")
-            if args.mock:
-                agent_rc = run_agent_mock(case_dir, agent_file, agent_log)
-            else:
-                agent_rc = run_agent_real(case_dir, agent_file, agent_log, args.timeout)
+            agent_rc = run_agent_case(case_dir, agent_file, agent_log, args.mock)
             if agent_rc != 0:
                 errors.append(f"agent 退出码 {agent_rc}（日志 {agent_log}）")
 
