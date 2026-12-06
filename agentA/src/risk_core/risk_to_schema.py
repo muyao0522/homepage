@@ -525,7 +525,12 @@ def convert(
             }
         )
 
-    return records
+    try:
+        from src.risk_core.format import normalize_snapshots
+    except ImportError:  # 直接在本目录运行脚本时
+        from format import normalize_snapshots
+
+    return normalize_snapshots(records, features_rows)
 
 
 # ---------------------------------------------------------------------------

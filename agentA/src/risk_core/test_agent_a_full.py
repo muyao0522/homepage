@@ -44,7 +44,7 @@ from src.risk_core import agent_judge as aj  # noqa: E402
 CATS = aj.CATEGORIES
 PKG = REPO / "测试数据" / "北科大_商机风险诊断_学生包_V3_6+2"
 SPLITS = {"train": PKG / "01_训练集", "test": PKG / "02_学生测试集"}
-SCHEMA_PATH = PKG / "schema" / "risk.schema.json"
+SCHEMA_PATH = ROOT / "schemas" / "risk_snapshot.schema.json"
 DEFAULT_WORKDIR = REPO / "test_runs_agent_a_full"
 VALID_STATUS = {"present", "uncertain", "absent"}
 VALID_LEVEL = {"low", "medium", "high", "critical"}
@@ -284,6 +284,11 @@ def main() -> int:
     parser.add_argument("--split", choices=("train", "test", "all"), default="all")
     parser.add_argument("--workdir", type=Path, default=DEFAULT_WORKDIR)
     parser.add_argument("--only", help="逗号分隔的 case 名，例如 case_06,case_08")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="可选：合并输出的 RiskSnapshot JSONL 路径；传目录时写到该目录下的 risk_predictions.jsonl",
+    )
     parser.add_argument("--mock", action="store_true", help="不调用 API，走 judge_case 的 dry_run")
     parser.add_argument("--reuse", action="store_true", help="复用已有 risk_predictions.jsonl")
     parser.add_argument("--cache-stats", action="store_true", help="打印 DeepSeek 缓存命中")
@@ -354,6 +359,25 @@ def main() -> int:
 
     train_metrics = aggregate_metrics(results, "train")
     args.workdir.mkdir(parents=True, exist_ok=True)
+
+    combined_output = None
+    if args.output:
+        combined_output = (
+            args.output
+            if args.output.suffix.lower() == ".jsonl"
+            else args.output / "risk_predictions.jsonl"
+        )
+        combined_output.parent.mkdir(parents=True, exist_ok=True)
+        written = 0
+        with combined_output.open("w", encoding="utf-8") as target:
+            for result in results:
+                case_output = Path(result["output"])
+                if not case_output.is_file():
+                    continue
+                text = case_output.read_text(encoding="utf-8")
+                target.write(text)
+                written += sum(1 for line in text.splitlines() if line.strip())
+        log(f"合并写出：{combined_output}（{written} 条）")
     summary = {
         "split": args.split,
         "mock": args.mock,
@@ -364,6 +388,7 @@ def main() -> int:
         "passed": sum(1 for r in results if not r["errors"]),
         "failed": sum(1 for r in results if r["errors"]),
         "train_metrics": train_metrics,
+        "combined_output": str(combined_output) if combined_output else None,
     }
     summary_path = args.workdir / "summary.json"
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")

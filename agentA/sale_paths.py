@@ -53,6 +53,8 @@ PKG = _resolve_pkg()
 TRAIN = PKG / "01_训练集"
 TEST = PKG / "02_学生测试集"
 SCHEMA_PATH = PKG / "schema" / "risk.schema.json"
+RISK_OUTPUT_SCHEMA_PATH = SCHEMAS_DIR / "risk_output.schema.json"
+RISK_SNAPSHOT_SCHEMA_PATH = SCHEMAS_DIR / "risk_snapshot.schema.json"
 
 __all__ = [
     "AGENT_A",
@@ -65,6 +67,8 @@ __all__ = [
     "REPO",
     "RUNS_DIR",
     "SCHEMAS_DIR",
+    "RISK_OUTPUT_SCHEMA_PATH",
+    "RISK_SNAPSHOT_SCHEMA_PATH",
     "SCHEMA_PATH",
     "TEST",
     "TRAIN",

@@ -118,7 +118,10 @@ def normalize_snapshots(snaps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             if not item.get("gaps"):
                 item["gaps"] = list(GAP_TEMPLATES.get(cat, []))
         out.append(snap)
-    return out
+    # 统一补齐五类风险公共格式（risk_type / level_reason / onset_seq / lifecycle / updated_seq）
+    from src.risk_core.format import normalize_snapshots as normalize_format
+
+    return normalize_format(out)
 
 
 

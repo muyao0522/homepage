@@ -12,6 +12,7 @@
 | `risk_agent.py` | 逐类判定库：prompt、DeepSeek 调用、六行解析、状态/确定性/证据校验 |
 | `agent_judge.py` | 生产接入：hybrid 候选策略、schema 解析、并发调用、状态结转 |
 | `custom_judge.py` | 数据库自建商机的逐帧增量判定 |
+| `format.py` | 五类风险公共输出格式：risk_type / level_reason / onset_seq / lifecycle / updated_seq |
 | `risk_to_schema.py` | 可选工具：把 agent 文本结果转成 `risk_predictions.jsonl` |
 | `test_all_cases.py` | 可选工具：批量跑 case、转换并校验（直接调用上面的库） |
 | `.env` | 本地 DeepSeek 配置（含密钥，不提交） |
@@ -81,3 +82,31 @@ HTTP 服务：
 - 内置 8 个案例仍走 `kernel/risk_judge.py`；
 - `custom_db_` 新建/追加默认 `JUDGE_MODE=llm`，走 `risk_core/custom_judge.py`（hybrid、逐帧、串行）；
 - 没有 `DEEPSEEK_API_KEY` 时自动回退 `blind` 规则判定。
+
+
+## 五类风险公共格式
+
+输出对齐 `5类风险输出格式/5类风险输出格式/风险输出格式.md`，每条风险包含：
+
+```text
+risk_type / status / level / level_reason / onset_seq /
+lifecycle / claim / evidence[{seq,field,quote}] / gaps
+可选：confidence / updated_seq / extra
+```
+
+`format.py` 会补齐：
+
+- `risk_type`：所在类别；
+- `onset_seq`：第一次 `status=present` 的 seq；
+- `lifecycle`：由 status 与上一帧推导（出现/存续/转变/消除/无）；
+- `level_reason`：等级缺失时用 claim 兜底；
+- `evidence[].field`：按 seq + 引文反查原始字段，查不到用 `new_facts` 或 `unknown`；
+- `updated_seq`：内容变化或首次出现的 seq；
+- `status=absent` 强制 `level=low`。
+
+Schema：
+
+```text
+agentA/schemas/risk_output.schema.json
+agentA/schemas/risk_snapshot.schema.json
+```

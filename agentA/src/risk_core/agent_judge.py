@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from src.risk_core import risk_agent as ra  # noqa: E402
 from src.risk_core import risk_router  # noqa: E402
+from src.risk_core.format import normalize_snapshots as normalize_format  # noqa: E402
 
 # ---- 判定口径校准（默认关闭；JUDGE_CALIBRATE=1 启用）----
 _GUIDE_PATCH = {
@@ -220,6 +221,7 @@ def judge_case(
             print(f"  seq {seq}/{len(rows)} 调用累计 {calls}")
 
     carry_forward(snapshots, candidates_by_seq)
+    normalize_format(snapshots, rows)
     return {
         "case_id": case_id,
         "model": model or "dry-run",
