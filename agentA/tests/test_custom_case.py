@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -42,7 +43,15 @@ def visit(case_id: str, seq: int, field: str, evidence: str) -> dict:
 
 class TestCustomCase(unittest.TestCase):
     def setUp(self) -> None:
+        self._judge_mode = os.environ.get("JUDGE_MODE")
+        os.environ["JUDGE_MODE"] = "blind"
         self.service = RiskService([PKG / "01_训练集"])
+
+    def tearDown(self) -> None:
+        if self._judge_mode is None:
+            os.environ.pop("JUDGE_MODE", None)
+        else:
+            os.environ["JUDGE_MODE"] = self._judge_mode
 
     def test_create_returns_contract_snapshot(self) -> None:
         case_id = "custom_db_case_a"

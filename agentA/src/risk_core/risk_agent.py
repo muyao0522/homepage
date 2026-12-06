@@ -121,16 +121,13 @@ MAX_TOKENS = 2048               # 每次只输出一个区块，2048 足够
 # System Prompt：人设、单类风险口径、输出格式、判断原则
 # ---------------------------------------------------------------------------
 
-def build_system_prompt(category: str) -> str:
-    """为某一类风险构造专用 system prompt（五个线程各用一份）。"""
-    return f"""你，融汇、客观、理性、专业的销售/采购经理，洞察人性和项目的客观实在。
+def build_system_prompt() -> str:
+    """构造所有风险类别共享的 system prompt，保证前缀缓存可跨类复用。"""
+    return """你，融汇、客观、理性、专业的销售/采购经理，洞察人性和项目的客观实在。
 
 【任务】
-你会看到一个 B2B 商机从第 1 个 seq 到当前 seq 的全部拜访变化，以及此前每个 seq 的【{category}】风险输出。
-你只负责【{category}】这一类风险：判断当前 seq 该类风险是否成立、处于生命周期的哪个状态，并输出风险内容。
-
-【{category} 风险口径】
-{CATEGORY_GUIDE[category]}
+你会看到一个 B2B 商机从第 1 个 seq 到当前 seq 的全部拜访变化，以及此前每个 seq 对某一类风险的历史输出。
+用户会在 prompt 末尾指定本次分析的风险类别；你只分析这一类风险，判断当前 seq 该类风险是否成立、处于生命周期的哪个状态，并输出风险内容。
 
 技术验证失败、OCR/ASR、系统集成、架构、数据安全合规不属于五类业务风险；
 它们只能作为事实背景，不能写成独立风险类别。
@@ -138,12 +135,14 @@ def build_system_prompt(category: str) -> str:
 【输出格式】
 只输出一个区块，严格使用下面的六行格式，区块内不要空行、不要输出其他区块：
 
-类型：{category}
+类型：预算
 状态：存续
 确定性：present
 等级：high
 依据：seq 12「预算要推迟到下一季度」
 缺口：预算额度 / 上会日期 / 审批人
+
+（以上“预算”仅为格式示例，实际必须写本次分析类别。）
 
 字段说明：
 - 状态：只能取「出现 / 存续 / 转变 / 消除 / 无」之一，含义和转移规则见【状态定义】与【状态转移表】。
@@ -327,15 +326,26 @@ def build_messages(
         else f"（无，当前是【{category}】风险的第 1 次判断）"
     )
 
+    # 前缀缓存顺序：case_id + 历史快照必须放在最前面。
+    # 当前 seq/日期/阶段等每帧变化的字段放到 history 之后，
+    # 否则每个 seq 都会在开头打断 DeepSeek 的前缀缓存。
     user_prompt = f"""【商机】
 case_id：{case_id}
-当前 seq：{seq}
-当前日期：{date}
-当前阶段：{stage}
 
 【截至当前 seq 的全部拜访变化】
 以下每行是一个 seq 的 JSON 快照，从第 1 个 seq 到当前 seq：
 {history}
+
+【当前 seq】
+seq：{seq}
+日期：{date}
+阶段：{stage}
+
+【本次分析类别】
+{category}
+
+【{category} 风险口径】
+{CATEGORY_GUIDE[category]}
 
 【此前各 seq 的{category}风险输出】
 {prior_outputs}
@@ -351,13 +361,14 @@ case_id：{case_id}
 
 【本次任务】
 请只针对当前 seq（seq {seq}）判断【{category}】风险，只输出一个区块。
+输出的“类型：”必须写【{category}】；system prompt 示例里的“预算”只是格式示例。
 必须基于上面的全部历史判断，不要只看当前这一条；不要机械重复此前 seq 的内容。
 此前的输出只是历史判断；如果新事实改变了判断，以当前 seq 的证据为准。
 依据只能逐字引用原文（seq N「原文」），引用不到就写“无”；不要改写或拼接引文。
 严格按 system prompt 规定的六行格式输出，状态和确定性必须符合上面的约束，不要输出任何额外解释。"""
 
     return [
-        {"role": "system", "content": build_system_prompt(category)},
+        {"role": "system", "content": build_system_prompt()},
         {"role": "user", "content": user_prompt},
     ]
 
@@ -433,7 +444,16 @@ def call_model(
 
     for attempt in range(MAX_RETRIES + 1):
         try:
-            return post_chat(messages, api_key, base_url, model)
+            result = post_chat(messages, api_key, base_url, model)
+            if os.getenv("CACHE_STATS") == "1":
+                usage = result.get("usage") or {}
+                if "prompt_cache_hit_tokens" in usage or "prompt_cache_miss_tokens" in usage:
+                    print(
+                        f"    {prefix}[cache] hit={usage.get('prompt_cache_hit_tokens', '?')} "
+                        f"miss={usage.get('prompt_cache_miss_tokens', '?')}",
+                        file=sys.stderr,
+                    )
+            return result
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", "replace")
             last_error = f"HTTP {exc.code}：{detail[:800]}"

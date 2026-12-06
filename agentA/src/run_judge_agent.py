@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
-"""判定层 CLI：分类候选 → 逐帧 Agent → schema JSONL → 可选评测。
+"""判定层 CLI：hybrid 候选 → 逐帧 Agent → schema JSONL → 可选评测。
 
     cd agentA
     python -m src.run_judge_agent --case "..\\测试数据\\...\\case_09" --dry-run
-    python -m src.run_judge_agent --case "..\\测试数据\\...\\case_09" --out ..\\runs\\case09_risk.jsonl
     python -m src.run_judge_agent --case ... --eval          # 有金标时算 P/R/F1
-    python -m src.run_judge_agent --case ... --no-classify   # 五类全判（对照）
+    python -m src.run_judge_agent --case ... --candidate-mode full   # 五类全判
+    python -m src.run_judge_agent --case ... --candidate-mode router # 严格候选
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -18,7 +19,7 @@ from typing import Any, Dict, List
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.judge.agent_judge import CATEGORIES, candidates_from_router, judge_case  # noqa: E402
+from src.judge.agent_judge import CATEGORIES, candidates_for_case, judge_case  # noqa: E402
 
 CN = {"budget": "预算", "decision_chain": "决策链", "competition": "竞争",
       "timeline": "时间进度", "relationship": "客户关系"}
@@ -64,17 +65,21 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--eval", action="store_true")
     ap.add_argument("--no-classify", action="store_true", help="不启用分类候选，五类全判（对照）")
+    ap.add_argument("--candidate-mode", choices=("hybrid", "full", "router"),
+                    help="hybrid=核心两类+候选（默认）；full=五类全判；router=严格候选")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
     case_dir = Path(args.case)
+    if args.candidate_mode:
+        os.environ["JUDGE_CANDIDATE_MODE"] = args.candidate_mode
     if args.no_classify:
         from src.memory.loader import load_case
 
         frames, _ = load_case(case_dir)
         cands = {f.seq: set(CATEGORIES) for f in frames}
     else:
-        cands = candidates_from_router(case_dir)
+        cands = candidates_for_case(case_dir)
 
     active = sum(len(v) for v in cands.values())
     print(f"候选：{active} 个类别·帧（{sum(1 for v in cands.values() if v)} 帧有候选）")

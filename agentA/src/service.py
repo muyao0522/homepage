@@ -3,7 +3,8 @@
 
 - 加载内置 8 个案例，并支持用数据库编号（custom_db_）注册新商机；
 - 查询一律带帧上界；
-- 内置案例的追加帧是「内存叠加」，用冻结起点延展状态；自建商机用证据规则逐条判定。
+- 内置案例的追加帧是「内存叠加」，用冻结起点延展状态；
+- 自建商机默认走 llm（hybrid 候选 + risk_core 逐帧判定），无 Key 时回退 blind。
 """
 from __future__ import annotations
 
@@ -26,8 +27,11 @@ from src.memory.loader import Frame, frames_from_rows, load_case
 
 
 def _judge_mode() -> str:
-    """判定模式：blind（默认，盲判词表）| llm（分类 + 逐帧 LLM 判定）。"""
-    return (os.getenv("JUDGE_MODE", "blind") or "blind").strip().lower()
+    """判定模式：有 API Key 时默认 llm（hybrid + risk_core）；否则 blind。"""
+    explicit = (os.getenv("JUDGE_MODE") or "").strip().lower()
+    if explicit:
+        return explicit
+    return "llm" if os.getenv("DEEPSEEK_API_KEY", "").strip() else "blind"
 
 
 class ApiError(Exception):
