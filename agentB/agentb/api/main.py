@@ -6,6 +6,7 @@ import logging
 import os
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, Request
@@ -23,12 +24,22 @@ from src.agent_b.integration import (
     run_agent_b_what_if,
 )
 from src.agent_b.strategy import WhatIfError
-from src.agent_b.strategy.llm import client_from_env
+from src.agent_b.strategy.llm import FileJsonCache, client_from_env
 from src.agent_b.strategy.llm.client import load_dotenv
+from src.agent_b.model_config_bridge import apply_env as apply_shared_model_config
 
 logger = logging.getLogger("agent_b.api")
 
 load_dotenv()
+
+# Cached, verified LLM output keeps repeated demo requests stable.  The cache
+# is only created when the LLM path is actually requested.
+STRATEGY_CACHE_DIR = Path(
+    os.getenv(
+        "STRATEGY_LLM_CACHE_DIR",
+        str(Path(__file__).resolve().parent.parent / ".strategy_llm_cache"),
+    )
+)
 
 OutcomeMode = Literal["rule", "hybrid", "llm_only"]
 
@@ -120,6 +131,8 @@ app.add_middleware(
 async def request_id_middleware(request: Request, call_next):
     request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
     request.state.request_id = request_id
+    # 前端设置页写入的共享模型配置在每个请求前同步，改 Key 后无需重启 B
+    apply_shared_model_config()
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
     return response
@@ -184,20 +197,25 @@ async def unexpected_error_handler(request: Request, exc: Exception):
 
 @app.get("/api/agent-b/health")
 def health() -> dict:
+    from src.agent_b.model_config_bridge import status as model_status
+
     return {
         "ok": True,
         "service": "agent-b",
         "contract_version": RESULT_CONTRACT_VERSION,
+        "llm": model_status(),
     }
 
 
 @app.post("/api/agent-b/generate")
 def generate(req: GenerateRequest) -> dict:
     client = client_from_env() if req.options.use_llm else None
+    cache = FileJsonCache(STRATEGY_CACHE_DIR) if req.options.use_llm else None
     result = run_agent_b(
         req.snapshot,
         use_llm=req.options.use_llm,
         client=client,
+        cache=cache,
         outcome_mode=req.options.outcome_mode,
     )
     return {"ok": True, "data": result}

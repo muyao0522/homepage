@@ -17,17 +17,21 @@ from .client import (
 )
 from .generator import enhance_with_llm, merge_llm_bundle
 from .prompt import PROMPT_VERSION, build_messages
+from .verify import VERIFIER_VERSION, build_verifier_messages, verify_claims_with_llm
 
 __all__ = [
     "PROMPT_VERSION",
+    "VERIFIER_VERSION",
     "FileJsonCache",
     "LLMClient",
     "LLMError",
     "LLMResponse",
     "OpenAICompatibleClient",
     "build_messages",
+    "build_verifier_messages",
     "client_from_env",
     "enhance_with_llm",
     "load_dotenv",
     "merge_llm_bundle",
+    "verify_claims_with_llm",
 ]

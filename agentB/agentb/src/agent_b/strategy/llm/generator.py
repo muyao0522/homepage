@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from ..facts import build_fact_ledger
 from ..templates import (
     build_matrix,
     build_next_visit,
@@ -36,7 +37,24 @@ def _valid_actions(value: Any) -> bool:
     )
 
 
-def merge_llm_bundle(template_bundle: dict, candidate: Any) -> dict:
+def _split_response(data: Any) -> tuple[Any, list]:
+    """Accept either a top-level bundle or ``{"bundle": ..., "claims": ...}``."""
+    if not isinstance(data, dict):
+        return None, []
+    claims = data.get("claims")
+    if not isinstance(claims, list):
+        claims = []
+    nested = data.get("bundle")
+    if isinstance(nested, dict):
+        return nested, claims
+    return data, claims
+
+
+def merge_llm_bundle(
+    template_bundle: dict,
+    candidate: Any,
+    claims: Any | None = None,
+) -> dict:
     """Merge an LLM candidate into the template, preserving anchors.
 
     Anchors that are never taken from the LLM:
@@ -73,45 +91,35 @@ def merge_llm_bundle(template_bundle: dict, candidate: Any) -> dict:
                 strategy["name"] = name.strip()
             actions = candidate_strategy.get("actions")
             if _valid_actions(actions):
-                # The system owns action.basis.  Never create an action beyond
-                # the template count: it would have no trustworthy basis and
-                # would fail validation.  Candidate text is merged for the
-                # overlapping indexes; extra candidate actions are dropped.
+                # The system owns action.when/who/output/basis.  Only the
+                # action text (what/why) may be rewritten; roles and outputs
+                # stay anchored to the template.  Never create an action
+                # beyond the template count.
                 merged_actions = []
                 template_actions = strategy.get("actions") or []
                 for index, base in enumerate(template_actions):
-                    if index >= len(actions):
-                        merged_actions.append(deepcopy(base))
-                        continue
-                    new_action = deepcopy(actions[index])
-                    new_action["basis"] = deepcopy(base.get("basis"))
-                    if (
-                        not isinstance(new_action.get("why"), str)
-                        or not new_action["why"].strip()
-                    ):
-                        new_action["why"] = base.get("why", "")
+                    new_action = deepcopy(base)
+                    if index < len(actions):
+                        candidate_action = actions[index]
+                        for key in ("what", "why"):
+                            value = candidate_action.get(key)
+                            if isinstance(value, str) and value.strip():
+                                new_action[key] = value.strip()
                     merged_actions.append(new_action)
                 strategy["actions"] = merged_actions
-            for key in ("prerequisites", "benefits", "costs", "new_risks"):
-                value = candidate_strategy.get(key)
-                if _is_str_list(value) and value:
-                    strategy[key] = list(value)
-            for key in (
-                "verification",
-                "stop_condition",
-                "suitability",
-                "sequence_rationale",
-            ):
+            # Template scaffolding stays authoritative.  LLM may only rename
+            # the strategy and explain the sequence; roles, prerequisites,
+            # benefits, costs, new_risks, verification, stop_condition and
+            # suitability are not rewritten.
+            for key in ("name", "sequence_rationale"):
                 value = candidate_strategy.get(key)
                 if isinstance(value, str) and value.strip():
                     strategy[key] = value.strip()
 
     candidate_comparison = candidate.get("comparison")
     if isinstance(candidate_comparison, dict):
-        recommendation = candidate_comparison.get("recommendation")
-        strategy_ids = {item["id"] for item in merged["strategies"]}
-        if recommendation in strategy_ids:
-            merged["comparison"]["recommendation"] = recommendation
+        # Recommendation is a deterministic business decision and is never
+        # taken from the LLM.  Only the explanatory text may be rewritten.
         why_not_other = candidate_comparison.get("why_not_other")
         if isinstance(why_not_other, str) and why_not_other.strip():
             merged["comparison"]["why_not_other"] = why_not_other.strip()
@@ -153,31 +161,49 @@ def enhance_with_llm(
     template_bundle: dict,
     client: LLMClient,
     cache: FileJsonCache | None = None,
+    ledger: dict | None = None,
 ) -> dict:
-    """Call the LLM and return {"candidate": ..., "meta": ...}.
+    """Call the LLM and return {"candidate": ..., "claims": ..., "meta": ...}.
 
     Raises LLMError if the client fails or returns a non-object.
     """
-    system, user = build_messages(norm_snapshot, template_bundle)
+    if ledger is None:
+        ledger = build_fact_ledger(
+            norm_snapshot,
+            main_risk=template_bundle.get("main_risk"),
+            template_bundle=template_bundle,
+        )
+    system, user = build_messages(norm_snapshot, template_bundle, ledger=ledger)
     cache_key = None
     if cache is not None:
-        cache_key = cache.make_key(client.model, PROMPT_VERSION, system, user)
+        cache_key = cache.make_key(
+            client.model,
+            PROMPT_VERSION,
+            system,
+            user,
+            extra=f"temperature={getattr(client, 'temperature', None)}",
+        )
         cached = cache.get(cache_key)
         if isinstance(cached, dict) and isinstance(cached.get("data"), dict):
+            candidate, claims = _split_response(cached["data"])
             return {
-                "candidate": cached["data"],
+                "candidate": candidate,
+                "claims": claims,
+                "ledger": ledger,
                 "meta": {
                     "model": cached.get("model", client.model),
                     "prompt_version": PROMPT_VERSION,
                     "usage": cached.get("usage") or {},
                     "latency_ms": 0,
                     "cache_hit": True,
+                    "claim_count": len(claims),
                 },
             }
 
     response = client.complete_json(system, user)
     if not isinstance(response.data, dict):
         raise LLMError("LLM response data must be a JSON object")
+    candidate, claims = _split_response(response.data)
     if cache is not None and cache_key is not None:
         cache.set(
             cache_key,
@@ -189,12 +215,15 @@ def enhance_with_llm(
             },
         )
     return {
-        "candidate": response.data,
+        "candidate": candidate,
+        "claims": claims,
+        "ledger": ledger,
         "meta": {
             "model": response.model,
             "prompt_version": PROMPT_VERSION,
             "usage": response.usage,
             "latency_ms": response.latency_ms,
             "cache_hit": False,
+            "claim_count": len(claims),
         },
     }

@@ -177,7 +177,7 @@ def serve(port: int = 8790, agent_a_url: str | None = None, outcome_mode: str = 
     server.agent_a_url = agent_a_url
     server.visit_lock = Lock()
     server.connect_database = connect
-    if agent_a_url:
+    if agent_a_url and os.getenv("SKIP_AGENT_A_RESTORE", "").strip() != "1":
         from database.visit_workflow import restore_agent_a_history
 
         restored = restore_agent_a_history(connect, agent_a_url)

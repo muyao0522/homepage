@@ -166,6 +166,26 @@ def _secondary_action(risk: dict) -> str:
     return "暂缓"
 
 
+def _evidence_score(risk: dict) -> float:
+    """Deterministic evidence signal used only as a same-band tie-breaker."""
+    count = risk.get("evidence_count")
+    if not isinstance(count, int) or isinstance(count, bool):
+        count = len(risk.get("evidence") or [])
+    return min(1.0, max(0, count) / 2.0)
+
+
+def _gap_score(risk: dict) -> float:
+    """More unresolved gaps mean less confidence, not a higher risk level."""
+    count = risk.get("gaps_count")
+    if not isinstance(count, int) or isinstance(count, bool):
+        count = len(risk.get("gaps") or [])
+    if count <= 0:
+        return 1.0
+    if count <= 2:
+        return 0.6
+    return 0.3
+
+
 def _ranking(risks: dict) -> list[dict]:
     ranked = []
     for category in CATEGORIES:
@@ -182,12 +202,18 @@ def _ranking(risks: dict) -> list[dict]:
                 "priority_rule": rule,
                 "band_priority": band_priority(risk["status"], risk["level"]),
                 "tier": tier,
+                "evidence_count": risk.get("evidence_count", len(risk.get("evidence") or [])),
+                "gaps_count": risk.get("gaps_count", len(risk.get("gaps") or [])),
+                "evidence_score": round(_evidence_score(risk), 4),
+                "gap_score": round(_gap_score(risk), 4),
             }
         )
     ranked.sort(
         key=lambda item: (
             item["band_priority"],
             item["tier"],
+            -item["evidence_score"],
+            -item["gap_score"],
             CATEGORY_ORDER.index(item["category"]),
         )
     )
@@ -246,9 +272,16 @@ def select_main_risk(norm_snapshot: dict) -> dict:
         risks[category]["status"] == "present" and risks[category]["has_evidence"]
         for category in CATEGORIES
     )
+    # A top-ranked present risk without any evidence cannot support an
+    # action-oriented strategy, even when another category has evidence.
+    top_without_evidence = bool(
+        ranked
+        and ranked[0]["status"] == "present"
+        and ranked[0]["evidence_count"] == 0
+    )
     mode = (
         "information_insufficient"
-        if all_absent or not has_present_evidence
+        if all_absent or not has_present_evidence or top_without_evidence
         else "risk_mitigation"
     )
 
@@ -283,7 +316,8 @@ def select_main_risk(norm_snapshot: dict) -> dict:
             )
             why_main = (
                 f"当前信息不足，按业务规则「{RULE_LABELS[rule]}」先确认 {category}；"
-                "策略以获取信息、补齐缺口为主"
+                f"该风险有 {risks[category]['evidence_count']} 条证据、"
+                f"{risks[category]['gaps_count']} 项缺口，策略以获取信息、补齐缺口为主"
             )
         else:
             chosen = ranked[0]

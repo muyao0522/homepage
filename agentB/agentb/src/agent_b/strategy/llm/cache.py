@@ -13,13 +13,20 @@ class FileJsonCache:
         self.directory.mkdir(parents=True, exist_ok=True)
 
     @staticmethod
-    def make_key(model: str, prompt_version: str, system: str, user: str) -> str:
+    def make_key(
+        model: str,
+        prompt_version: str,
+        system: str,
+        user: str,
+        extra: str = "",
+    ) -> str:
         payload = json.dumps(
             {
                 "model": model,
                 "prompt_version": prompt_version,
                 "system": system,
                 "user": user,
+                "extra": extra,
             },
             ensure_ascii=False,
             sort_keys=True,

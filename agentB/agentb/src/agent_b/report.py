@@ -31,7 +31,7 @@ from jsonschema import Draft202012Validator
 from .integration.adapters import prepare_shared_snapshot, validate_shared_snapshot
 from .outcome import predict_outcome, validate_outcome_output
 from .strategy import generate_strategies_checked
-from .strategy.validator import FORBIDDEN_PHRASES
+from .strategy.validator import find_forbidden_phrases
 
 
 @contextmanager
@@ -140,7 +140,10 @@ def _dispositions(risks: dict, primary: str) -> dict[str, str]:
 
 def _fact_guard(cards: list[dict]) -> list[str]:
     blob = json.dumps(cards, ensure_ascii=False)
-    return [f"策略包含需核验的断言: {phrase}" for phrase in FORBIDDEN_PHRASES if phrase in blob]
+    return [
+        f"策略包含需核验的断言: {phrase}"
+        for phrase in find_forbidden_phrases(blob)
+    ]
 
 
 def build_report(
@@ -180,7 +183,16 @@ def build_report(
 
     similarity = _similarity(cards[0], cards[1])
     archetypes = [item.get("archetype") for item in bundle["strategies"]]
-    distinct = similarity < 0.7 and len({a for a in archetypes if a}) >= 2
+    # Structural difference matters more than wording: the two strategies must
+    # differ in their first action or target role, not just in adjectives.
+    first_actions = {card.get("action_1_2w") for card in cards}
+    target_roles = {card.get("target_role") for card in cards}
+    structurally_distinct = len(first_actions) == 2 or len(target_roles) == 2
+    distinct = (
+        similarity < 0.7
+        and len({a for a in archetypes if a}) >= 2
+        and structurally_distinct
+    )
     violations = _fact_guard(cards)
     llm_meta = strategy_result.get("llm") or {}
 
@@ -204,9 +216,12 @@ def build_report(
             "passed": distinct,
             "message": (
                 f"两条策略原型 {'/'.join(str(a) for a in archetypes)} 不同，"
-                f"表述相似度 {similarity:.2f} < 0.70"
+                f"首个动作/目标角色有差异，表述相似度 {similarity:.2f} < 0.70"
                 if distinct
-                else f"两条策略过于接近（相似度 {similarity:.2f}）或原型重复"
+                else (
+                    f"两条策略过于接近（相似度 {similarity:.2f}）、"
+                    "原型重复或首个动作/目标角色无差异"
+                )
             ),
         },
         "fact_guard": {"passed": not violations, "violations": violations},

@@ -18,12 +18,17 @@ from urllib.parse import parse_qs, unquote, urlparse
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from sale_paths import PKG  # noqa: E402
+from src import model_config  # noqa: E402
 from src.service import ApiError, RiskService  # noqa: E402
 
-SERVICE = RiskService([PKG / "01_训练集", PKG / "02_学生测试集"])
+# 产品只处理用户输入：不再加载内置 8 个案例，商机一律来自数据库（custom_db_）
+SERVICE = RiskService([])
 CASE_WRITE_LOCK = Lock()   # 数据层会串行建单/追加，这里保证同一进程内状态一致
 API_VERSION = "api_v1"
+
+# 进程启动时加载已保存的模型配置（前端设置页写入的 Key 对 A/B 同时生效）
+_STORED_CONFIG = model_config.load()
+model_config.apply_env(_STORED_CONFIG)
 
 
 def _q1(qs: Dict[str, list]) -> Dict[str, Optional[str]]:
@@ -39,7 +44,7 @@ class Handler(BaseHTTPRequestHandler):
     # ---------------------------------------------------------------- 基础
     def _cors(self) -> None:
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
 
     def _send(self, status: int, body: bytes, ctype: str) -> None:
@@ -74,6 +79,16 @@ class Handler(BaseHTTPRequestHandler):
 
             if parts == ["api", "health"]:
                 self._json(SERVICE.health())
+                return
+            if parts == ["api", "models", "providers"]:
+                self._json(model_config.providers())
+                return
+            if parts == ["api", "models", "active"]:
+                cfg = model_config.load()
+                if not cfg:
+                    self._json({"error": {"code": "MODEL_NOT_CONFIGURED", "message": "尚未配置模型"}}, 404)
+                    return
+                self._json(model_config.public(cfg))
                 return
             if parts == ["api", "cases"]:
                 self._json({"cases": SERVICE.list_cases()})
@@ -127,6 +142,13 @@ class Handler(BaseHTTPRequestHandler):
             except json.JSONDecodeError as exc:
                 raise ApiError("INVALID_JSON", 400, f"请求体不是合法 JSON：{exc}") from exc
 
+            if parts == ["api", "models", "test"]:
+                try:
+                    cfg = model_config.merge(body, model_config.load())
+                except ValueError as exc:
+                    raise ApiError("INVALID_MODEL_CONFIG", 422, str(exc)) from exc
+                self._json(model_config.test_connection(cfg, body.get("apiKey")))
+                return
             if parts == ["api", "cases"]:
                 with CASE_WRITE_LOCK:
                     result = SERVICE.create_case(body)
@@ -136,6 +158,46 @@ class Handler(BaseHTTPRequestHandler):
                 with CASE_WRITE_LOCK:
                     result = SERVICE.append_frame(parts[2], body)
                 self._json(result)
+                return
+            self._json({"error": {"code": "NOT_FOUND", "message": "接口不存在", "details": {}}}, 404)
+        except ApiError as err:
+            self._error(err)
+        except Exception as exc:
+            self._json({"error": {"code": "INTERNAL", "message": f"{type(exc).__name__}: {exc}", "details": {}}}, 500)
+
+
+    def do_DELETE(self):  # noqa: N802
+        try:
+            u = urlparse(self.path)
+            parts = [unquote(p) for p in u.path.strip("/").split("/") if p]
+            if len(parts) == 3 and parts[:2] == ["api", "cases"]:
+                with CASE_WRITE_LOCK:
+                    self._json(SERVICE.drop_case(parts[2]))
+                return
+            self._json({"error": {"code": "NOT_FOUND", "message": "接口不存在", "details": {}}}, 404)
+        except ApiError as err:
+            self._error(err)
+        except Exception as exc:
+            self._json({"error": {"code": "INTERNAL", "message": f"{type(exc).__name__}: {exc}", "details": {}}}, 500)
+
+    def do_PUT(self):  # noqa: N802
+        try:
+            u = urlparse(self.path)
+            parts = [unquote(p) for p in u.path.strip("/").split("/") if p]
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length) if length else b"{}"
+            try:
+                body = json.loads(raw.decode("utf-8") or "{}")
+            except json.JSONDecodeError as exc:
+                raise ApiError("INVALID_JSON", 400, f"请求体不是合法 JSON：{exc}") from exc
+            if parts == ["api", "models", "active"]:
+                try:
+                    cfg = model_config.merge(body, model_config.load())
+                except ValueError as exc:
+                    raise ApiError("INVALID_MODEL_CONFIG", 422, str(exc)) from exc
+                saved = model_config.save(cfg)
+                model_config.apply_env(saved)
+                self._json(model_config.public(saved))
                 return
             self._json({"error": {"code": "NOT_FOUND", "message": "接口不存在", "details": {}}}, 404)
         except ApiError as err:

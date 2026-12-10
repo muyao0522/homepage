@@ -73,3 +73,50 @@ def opportunity_visit(connection, case_id, seq):
         if cursor.fetchone() is None:
             return None
     return next((event for event in list_events(connection, case_id) if event["seq"] == seq), None)
+
+def update_opportunity(connection, case_id, payload):
+    if not isinstance(payload, dict):
+        raise ValueError("请求必须是 JSON 对象")
+    display_name = payload.get("display_name")
+    customer = payload.get("customer", "")
+    if not isinstance(display_name, str) or not 1 <= len(display_name.strip()) <= 120:
+        raise ValueError("商机名称须为 1 至 120 个字符")
+    if not isinstance(customer, str) or len(customer.strip()) > 120:
+        raise ValueError("客户名称最多 120 个字符")
+    with connection.transaction(), connection.cursor() as cursor:
+        cursor.execute(
+            "UPDATE public.opportunities SET display_name = %s, customer = %s WHERE case_id = %s",
+            (display_name.strip(), customer.strip(), case_id),
+        )
+        if cursor.rowcount == 0:
+            raise ValueError("商机不存在")
+    return {"case_id": case_id, "display_name": display_name.strip(), "customer": customer.strip()}
+
+
+def delete_opportunity(connection, case_id):
+    with connection.transaction(), connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM public.opportunities WHERE case_id = %s", (case_id,))
+        if cursor.fetchone() is None:
+            raise ValueError("商机不存在")
+        cursor.execute(
+            """
+            DELETE FROM public.strategy_reports
+            WHERE prediction_id IN (
+                SELECT p.prediction_id FROM public.outcome_predictions AS p
+                JOIN public.risk_snapshots AS r USING (snapshot_id)
+                WHERE r.case_id = %s
+            )
+            """,
+            (case_id,),
+        )
+        cursor.execute(
+            """
+            DELETE FROM public.outcome_predictions
+            WHERE snapshot_id IN (SELECT snapshot_id FROM public.risk_snapshots WHERE case_id = %s)
+            """,
+            (case_id,),
+        )
+        cursor.execute("DELETE FROM public.risk_snapshots WHERE case_id = %s", (case_id,))
+        cursor.execute("DELETE FROM public.opportunity_events WHERE case_id = %s", (case_id,))
+        cursor.execute("DELETE FROM public.opportunities WHERE case_id = %s", (case_id,))
+    return {"case_id": case_id, "deleted": True}

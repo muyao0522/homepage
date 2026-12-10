@@ -158,3 +158,20 @@ pip install -r requirements.txt
 ## 数据边界
 
 学生包、训练/测试数据、`outputs/`、本地 baseline、PDF/docx 和 `.env` 均不入库。
+
+## 策略 LLM 可靠性（2026-12）
+
+本轮在**不改变对外接口**的前提下，为策略 LLM 增加了：
+
+- Fact Ledger + claims/citations 校验；
+- 可选的语义验证器（`STRATEGY_LLM_VERIFY`）；
+- 多采样一致性（`STRATEGY_LLM_SAMPLES`，默认 1）；
+- 内部置信度评分，并用现有字段表达；
+- 禁用断言/数字/未来 seq/缺口覆盖等更严格的校验；
+- LLM 路径默认文件缓存。
+
+对接说明、环境变量、回滚方式和测试结果见
+[策略推演优化改动说明](../策略推演优化改动说明.md)。
+
+对外 `strategy_bundle_v2` / `prediction_strategy` 字段未变；
+`meta.strategy_llm` 新增可选诊断键，调用方可忽略。

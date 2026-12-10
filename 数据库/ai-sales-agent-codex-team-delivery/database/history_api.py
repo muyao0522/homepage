@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import threading
 from functools import partial
 from getpass import getpass
 from http import HTTPStatus
@@ -15,7 +16,14 @@ import psycopg
 from jsonschema import ValidationError
 
 from database.analysis_storage import list_events, load_latest_analysis
-from database.opportunity_storage import create_opportunity, list_opportunities, opportunity_visit
+from database.opportunity_storage import (
+    create_opportunity,
+    delete_opportunity,
+    list_opportunities,
+    opportunity_visit,
+    update_opportunity,
+)
+from database.visit_edit import delete_visit, update_visit
 from database.visit_workflow import VisitAnalysisError, analyze_saved_visit, submit_visit
 
 
@@ -89,6 +97,15 @@ class HistoryHandler(BaseHTTPRequestHandler):
         if path == "/api/opportunities":
             self.post_opportunity()
             return
+        reanalyze = re.fullmatch(r"/api/cases/([^/]+)/reanalyze", path)
+        if reanalyze:
+            if not getattr(self.server, "agent_a_url", None):
+                self.send_error_json(HTTPStatus.SERVICE_UNAVAILABLE, "ANALYSIS_UNAVAILABLE", "Agent A 尚未连接")
+                return
+            case_id = unquote(reanalyze.group(1))
+            self.start_reanalysis(case_id)
+            self.send_json(HTTPStatus.ACCEPTED, {"ok": True, "data": {"case_id": case_id, "status": "running"}})
+            return
         opportunity = re.fullmatch(r"/api/opportunities/([^/]+)/analysis", path)
         if opportunity:
             self.post_opportunity_analysis(unquote(opportunity.group(1)), request.query)
@@ -122,6 +139,96 @@ class HistoryHandler(BaseHTTPRequestHandler):
             return
         self.send_json(HTTPStatus.OK, {"ok": True, "data": analysis})
 
+    def start_reanalysis(self, case_id):
+        server = self.server
+        lock = getattr(server, "reanalysis_lock", None)
+        if lock is None:
+            server.reanalysis = {}
+            server.reanalysis_lock = threading.Lock()
+            lock = server.reanalysis_lock
+        with lock:
+            status = server.reanalysis.setdefault(case_id, {"status": "idle"})
+            if status.get("status") == "running":
+                return status
+            status.clear()
+            status.update({"status": "running", "done": 0, "total": 0})
+
+        def run():
+            try:
+                from database.reanalysis import replay_case
+
+                def progress(done, total):
+                    with lock:
+                        status.update({"done": done, "total": total})
+
+                replay_case(server.connect_database, server.agent_a_url, case_id, progress)
+                with lock:
+                    status.update({"status": "complete"})
+            except Exception as exc:  # noqa: BLE001
+                with lock:
+                    status.update({"status": "error", "error": str(exc)[:300]})
+
+        threading.Thread(target=run, daemon=True).start()
+        return status
+
+    def do_PATCH(self):
+        request = urlsplit(self.path)
+        opportunity = re.fullmatch(r"/api/opportunities/([^/]+)", request.path)
+        visit = re.fullmatch(r"/api/cases/([^/]+)/visits/([0-9]+)", request.path)
+        if opportunity is None and visit is None:
+            self.send_error_json(HTTPStatus.NOT_FOUND, "NOT_FOUND", "接口不存在")
+            return
+        try:
+            body = self.read_json_body()
+            with self.server.connect_database() as connection:
+                if opportunity is not None:
+                    result = update_opportunity(connection, unquote(opportunity.group(1)), body)
+                else:
+                    result = update_visit(
+                        connection, unquote(visit.group(1)), int(visit.group(2)), body,
+                    )
+        except ValueError as error:
+            self.send_error_json(HTTPStatus.BAD_REQUEST, "INVALID_REQUEST", str(error))
+            return
+        except psycopg.Error:
+            self.log_error("Update failed")
+            self.send_error_json(HTTPStatus.SERVICE_UNAVAILABLE, "DATABASE_ERROR", "暂时无法更新")
+            return
+        if visit is not None:
+            self.start_reanalysis(unquote(visit.group(1)))
+            result["analysis_status"] = "reanalyzing"
+        self.send_json(HTTPStatus.OK, {"ok": True, "data": result})
+
+    def do_DELETE(self):
+        request = urlsplit(self.path)
+        opportunity = re.fullmatch(r"/api/opportunities/([^/]+)", request.path)
+        visit = re.fullmatch(r"/api/cases/([^/]+)/visits/([0-9]+)", request.path)
+        if opportunity is None and visit is None:
+            self.send_error_json(HTTPStatus.NOT_FOUND, "NOT_FOUND", "接口不存在")
+            return
+        try:
+            with self.server.connect_database() as connection:
+                if opportunity is not None:
+                    result = delete_opportunity(connection, unquote(opportunity.group(1)))
+                else:
+                    result = delete_visit(
+                        connection, unquote(visit.group(1)), int(visit.group(2)),
+                    )
+        except ValueError as error:
+            self.send_error_json(HTTPStatus.BAD_REQUEST, "INVALID_REQUEST", str(error))
+            return
+        except psycopg.Error:
+            self.log_error("Delete failed")
+            self.send_error_json(HTTPStatus.SERVICE_UNAVAILABLE, "DATABASE_ERROR", "暂时无法删除")
+            return
+        if visit is not None:
+            if result.get("remaining", 1) > 0:
+                self.start_reanalysis(unquote(visit.group(1)))
+                result["analysis_status"] = "reanalyzing"
+            else:
+                result["analysis_status"] = "empty"
+        self.send_json(HTTPStatus.OK, {"ok": True, "data": result})
+
     def do_GET(self):
         request = urlsplit(self.path)
         if request.path == "/api/opportunities":
@@ -144,6 +251,17 @@ class HistoryHandler(BaseHTTPRequestHandler):
                 self.send_error_json(HTTPStatus.SERVICE_UNAVAILABLE, "DATABASE_ERROR", "暂时无法查询跟进")
                 return
             self.send_json(HTTPStatus.OK, {"ok": True, "data": events})
+            return
+        reanalysis = re.fullmatch(r"/api/cases/([^/]+)/reanalysis", request.path)
+        if reanalysis:
+            case_id = unquote(reanalysis.group(1))
+            lock = getattr(self.server, "reanalysis_lock", None)
+            if lock is None:
+                data = {"status": "idle"}
+            else:
+                with lock:
+                    data = dict(self.server.reanalysis.get(case_id, {"status": "idle"}))
+            self.send_json(HTTPStatus.OK, {"ok": True, "data": data})
             return
         match = re.fullmatch(r"/api/cases/([^/]+)/analysis", request.path)
         if match is None:

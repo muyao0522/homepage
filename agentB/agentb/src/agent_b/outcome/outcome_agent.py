@@ -150,6 +150,12 @@ def _score_outcomes(risk_snapshot: dict) -> dict:
     )
     budget_delay_kw = any(w in quotes_text("budget") for w in ("跨年", "明年", "推迟", "下季度", "冻结", "价格区间", "成本"))
     rel_stall_kw = any(w in quotes_text("relationship") for w in ("调岗", "观望", "取消", "忙", "口头支持"))
+    # 停滞/暂停信号：评审未排期、采购/法务要求补充材料，属于流程被卡住
+    stall_kw = any(
+        w in quotes_text(cat)
+        for cat in ("decision_chain", "timeline")
+        for w in ("未排期", "补充资质", "补充材料", "停滞")
+    )
 
     win_score = (
         2.6
@@ -189,6 +195,12 @@ def _score_outcomes(risk_snapshot: dict) -> dict:
         - (0.8 if (status("relationship") == "present" and level("relationship") in ("high", "critical")) else 0.0)
         - (0.8 if (status("budget") == "present" and level("budget") in ("high", "critical")) else 0.0)
     )
+
+    # 流程卡住的证据（评审未排期/补充资质）：明确抬高“暂停”，并压低“丢单”
+    if stall_kw:
+        pause_score += 2.2
+        if status("budget") != "present" and status("timeline") != "present":
+            lose_score *= 0.5
 
     scores = {
         "赢单": round(win_score, 3),

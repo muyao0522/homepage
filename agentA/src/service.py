@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -56,6 +57,7 @@ class CaseState:
 class RiskService:
     def __init__(self, split_dirs: Optional[List[Path]] = None) -> None:
         self.cases: Dict[str, CaseState] = {}
+        self._locks: Dict[str, threading.Lock] = {}
         self._load(split_dirs or [])
 
     # ------------------------------------------------------------ 加载
@@ -72,9 +74,36 @@ class RiskService:
         rows = load_rows(case_dir)
         memory = CaseMemory(case_id)
         memory.ingest(frames)
-        snaps = normalize_snapshots(judge_snapshots(rows, case_id=case_id))
-        memory.add_risks(snaps, "risk_judge_v1")
-        self.cases[case_id] = CaseState(case_id, case_dir, rows, frames, memory, snaps)
+        # 快照不在加载期生成：首次查询时真实跑 risk_core（见 _ensure_snapshots）
+        self.cases[case_id] = CaseState(case_id, case_dir, rows, frames, memory, [])
+
+    def _ensure_snapshots(self, st: CaseState) -> None:
+        """按需真实运行判定；同一案例只跑一次（进程内缓存）。"""
+        if st.snapshots:
+            return
+        lock = self._locks.setdefault(st.case_id, threading.Lock())
+        with lock:
+            if st.snapshots:
+                return
+            version = "blind_v1"
+            snaps: Optional[List[Dict[str, Any]]] = None
+            if _judge_mode() == "llm":
+                try:
+                    from src.risk_core.agent_judge import (
+                        candidates_for_case,
+                        judge_case as risk_core_judge,
+                    )
+                    result = risk_core_judge(st.dir, candidates_for_case(st.dir))
+                    snaps = normalize_snapshots(result["snapshots"])
+                    version = "risk_core_v1"
+                except Exception as exc:  # 运行失败才退回盲判，避免接口 500
+                    import sys
+                    print(f"[warn] risk_core 判定失败，回退 blind：{exc}", file=sys.stderr)
+                    snaps = None
+            if snaps is None:
+                snaps = normalize_snapshots(judge_snapshots(st.rows, case_id=st.case_id))
+            st.snapshots = snaps
+            st.memory.add_risks(snaps, version)
 
     # ------------------------------------------------------------ 查询
     def _state(self, case_id: str) -> CaseState:
@@ -83,13 +112,23 @@ class RiskService:
             raise ApiError("CASE_NOT_FOUND", 404, f"案例不存在：{case_id}")
         return st
 
+    def drop_case(self, case_id: str) -> Dict[str, Any]:
+        """从内存移除案例；编辑/删除后重建分析前调用，避免用旧历史判定。"""
+        st = self.cases.pop(case_id, None)
+        if st is None:
+            raise ApiError("CASE_NOT_FOUND", 404, f"案例不存在：{case_id}")
+        return {"case_id": case_id}
+
     def health(self) -> Dict[str, Any]:
         from src.agents.rule_judge_adapter import check_fingerprint
 
         fp = check_fingerprint()
+        judged = sum(1 for st in self.cases.values() if st.snapshots)
         return {
             "status": "ok",
-            "rule_version": fp.get("spec_version"),
+            "rule_version": "risk_core_v1" if _judge_mode() == "llm" else fp.get("spec_version"),
+            "judge_mode": _judge_mode(),
+            "cases_judged": judged,
             "frozen_consistent": fp.get("consistent"),
             "cases_loaded": len(self.cases),
         }
@@ -97,16 +136,20 @@ class RiskService:
     def list_cases(self) -> List[Dict[str, Any]]:
         out = []
         for st in self.cases.values():
-            latest = st.snapshots[-1] if st.snapshots else {"risks": {}}
-            out.append({
+            item: Dict[str, Any] = {
                 "case_id": st.case_id,
-                "frames": len(st.snapshots),
+                "frames": len(st.frames),
                 "date_start": st.frames[0].date,
                 "date_end": st.frames[-1].date,
                 "stages": st.memory.archive().get("stages", []),
                 "latest_seq": st.frames[-1].seq,
-                "risk_summary": {c: latest["risks"].get(c, {}).get("status") for c in CATEGORIES},
-            })
+            }
+            if st.snapshots:
+                latest = st.snapshots[-1]
+                item["risk_summary"] = {
+                    c: latest["risks"].get(c, {}).get("status") for c in CATEGORIES
+                }
+            out.append(item)
         return out
 
     def get_case(self, case_id: str) -> Dict[str, Any]:
@@ -117,6 +160,7 @@ class RiskService:
 
     def snapshot(self, case_id: str, seq: Optional[int] = None) -> Dict[str, Any]:
         st = self._state(case_id)
+        self._ensure_snapshots(st)
         if not st.snapshots:
             raise ApiError("JUDGE_UNAVAILABLE", 503, "该案例没有判定结果")
         if seq is None:
@@ -129,6 +173,7 @@ class RiskService:
 
     def risk_history(self, case_id: str, risk_type: str, upto_seq: Optional[int] = None) -> Dict[str, Any]:
         st = self._state(case_id)
+        self._ensure_snapshots(st)
         if risk_type not in CATEGORIES:
             raise ApiError("INVALID_FRAME", 422, f"非法风险类型：{risk_type}", {"allowed": CATEGORIES})
         upper = self._upper(st, upto_seq)
@@ -157,6 +202,7 @@ class RiskService:
     def evidence(self, case_id: str, upto_seq: Optional[int], group: Optional[str] = None,
                  q: Optional[str] = None) -> Dict[str, Any]:
         st = self._state(case_id)
+        self._ensure_snapshots(st)
         upper = self._upper(st, upto_seq, required=True)
         items = [
             {"seq": e.seq, "field": e.field, "quote": e.quote}
@@ -167,6 +213,7 @@ class RiskService:
 
     def entities(self, case_id: str, upto_seq: Optional[int], kind: Optional[str] = None) -> Dict[str, Any]:
         st = self._state(case_id)
+        self._ensure_snapshots(st)
         upper = self._upper(st, upto_seq)
         items = [
             {"name": e.name, "kind": e.kind, "refs": [{"seq": s, "idx": i} for s, i in e.refs]}
@@ -198,6 +245,7 @@ class RiskService:
 
     def export(self, case_id: str) -> str:
         st = self._state(case_id)
+        self._ensure_snapshots(st)
         return "\n".join(json.dumps(s, ensure_ascii=False) for s in st.snapshots) + "\n"
 
     # ------------------------------------------------------------ 新建（数据库注册）

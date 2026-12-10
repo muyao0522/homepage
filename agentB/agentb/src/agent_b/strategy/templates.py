@@ -36,6 +36,14 @@ DEFAULT_QUESTIONS = {
 
 NOT_CLAIMED = ["预算已批", "客户已选择我们", "合同已签约"]
 
+NOT_CLAIMED_BY_CATEGORY = {
+    "budget": ["预算已批", "预算额度已确认"],
+    "decision_chain": ["决策人已同意", "审批已全部通过"],
+    "competition": ["客户已选择我们", "竞品已出局"],
+    "timeline": ["客户已确认最终节点"],
+    "relationship": ["关键人已明确支持"],
+}
+
 INFO_PREFERRED = {
     "budget": "information_route",
     "decision_chain": "path_mapping",
@@ -56,17 +64,25 @@ def _action_basis(
     gaps: list[str],
     index: int,
 ) -> dict:
+    """Prefer distinct evidence refs, then fall back to distinct gaps.
+
+    Reusing the same quote for every action makes the strategy look grounded
+    while providing no extra verification, so evidence/gap rotation is
+    deliberate.
+    """
     refs = main_risk.get("evidence_refs") or []
-    if refs:
-        ref = refs[index % len(refs)]
+    if refs and index < len(refs):
+        ref = refs[index]
         return {
             "type": "evidence",
             "seq": ref["seq"],
             "quote": ref["quote"],
         }
-    gap = gaps[index % len(gaps)] if gaps else CATEGORY_DEFAULT_GAPS.get(
-        category, "关键信息缺口"
-    )
+    gap_index = index - len(refs) if refs else index
+    if gaps:
+        gap = gaps[gap_index % len(gaps)]
+    else:
+        gap = CATEGORY_DEFAULT_GAPS.get(category, "关键信息缺口")
     return {"type": "gap", "gap": gap}
 
 
@@ -244,14 +260,25 @@ def _pending_questions(category: str, gaps: list[str]) -> list[str]:
     return questions[:4]
 
 
-def _fact_boundary(main_risk: dict, stage: str, gaps: list[str]) -> dict:
+def _fact_boundary(
+    main_risk: dict,
+    stage: str,
+    gaps: list[str],
+    seq: int | None = None,
+) -> dict:
     category = main_risk["category"]
     known = [
         f"{category}: {main_risk['status']}/{main_risk['level']}",
         f"stage: {stage or '未知'}",
     ]
+    if isinstance(seq, int) and not isinstance(seq, bool) and seq > 0:
+        known.append(f"截至 seq {seq} 的快照")
     for ref in main_risk.get("evidence_refs", [])[:2]:
-        quote = ref["quote"]
+        quote = str(ref.get("quote") or "")
+        # What-if patches inject synthetic evidence; never present it as a
+        # recorded fact.
+        if "what-if" in quote.lower() or "条件变化" in quote:
+            continue
         known.append(f"seq {ref['seq']}: {quote[:80]}")
 
     assumptions = list(CATEGORY_ASSUMPTIONS.get(category, []))
@@ -259,11 +286,24 @@ def _fact_boundary(main_risk: dict, stage: str, gaps: list[str]) -> dict:
         assumptions.insert(0, "当前信息不足，主风险判断为待验证假设")
     if gaps:
         assumptions.append(f"需要确认：{'、'.join(gaps[:3])}")
+    for ref in main_risk.get("evidence_refs", []):
+        quote = str(ref.get("quote") or "")
+        if "what-if" in quote.lower() or "条件变化" in quote:
+            assumptions.append(f"what-if 假设（非记录事实）：{quote[:80]}")
+
+    not_claimed = list(NOT_CLAIMED)
+    for item in NOT_CLAIMED_BY_CATEGORY.get(category, []):
+        if item not in not_claimed:
+            not_claimed.append(item)
+    for gap in gaps[:3]:
+        item = f"未确认：{gap}"
+        if item not in not_claimed:
+            not_claimed.append(item)
 
     return {
         "known": known,
         "assumptions": assumptions,
-        "not_claimed": list(NOT_CLAIMED),
+        "not_claimed": not_claimed,
     }
 
 
@@ -319,11 +359,14 @@ def build_bundle(norm_snapshot: dict, selection: dict) -> dict:
     main_risk["runner_up"] = selection["runner_up"]
     main_risk["why_not_runner_up"] = selection["why_not_runner_up"]
 
+    main_risk_state = norm_snapshot["risks"][category]
     archetypes = select_archetypes(
         category=category,
         status=main_risk["status"],
         level=main_risk["level"],
         mode=selection["mode"],
+        evidence_count=int(main_risk_state.get("evidence_count") or 0),
+        gaps_count=int(main_risk_state.get("gaps_count") or 0),
     )
     strategies = [
         _build_strategy(archetype, main_risk, strategy_id, gaps, stage)
@@ -348,5 +391,10 @@ def build_bundle(norm_snapshot: dict, selection: dict) -> dict:
         "comparison": comparison,
         "next_visit": next_visit,
         "pending_questions": pending_questions,
-        "fact_boundary": _fact_boundary(main_risk, stage, gaps),
+        "fact_boundary": _fact_boundary(
+            main_risk,
+            stage,
+            gaps,
+            seq=norm_snapshot.get("seq"),
+        ),
     }

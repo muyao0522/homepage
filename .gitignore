@@ -47,3 +47,19 @@ tmp*/
 **/.npm-logs/
 **/.venv/
 **/backend/.venv/
+
+# 前端设置页写入的模型配置（含 API Key，不入库）
+runtime/
+
+# ---- 提交前排除的缓存/临时产物 ----
+.pnpm-store/
+test_runs_agent_a_full/
+agentB.zip
+agentB/agentb/.strategy_llm_cache/
+agentB/agentb/llm_body.json
+agentB/agentb/llm_result*.json
+agentB/agentb/fallback_result.json
+agentB/agentb/template_result.json
+agentB/agentb/read_*.py
+agentB/agentb/agentB/
+**/.strategy_llm_cache/

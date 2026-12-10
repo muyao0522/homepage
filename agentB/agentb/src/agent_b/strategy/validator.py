@@ -110,8 +110,105 @@ def _evidence_allowed(norm_snapshot: dict, category: str) -> str:
     return "".join(_normalize_text(part) for part in parts if part)
 
 
-def validate_bundle(bundle: dict, norm_snapshot: dict | None = None) -> dict:
+# Words that turn a forbidden claim into a negation or an explicit hypothesis.
+_NEGATION_PREFIXES = (
+    "不",
+    "未",
+    "没",
+    "无",
+    "不能",
+    "不可",
+    "不得",
+    "无法",
+    "假设",
+    "如果",
+    "若",
+    "待确认",
+    "可能",
+    "尚未",
+)
+
+
+_QUOTED_SPAN_RE = re.compile(r"「[^」]*」|“[^”]*”")
+
+
+def _forbidden_hits(text: str) -> list[str]:
+    """Find forbidden assertions while allowing negations/hypotheses/quotes."""
+    # A strategy may quote a real evidence line such as 「预算已批复」.
+    # That is a quotation, not the model asserting a new fact.
+    scrubbed = _QUOTED_SPAN_RE.sub("", text or "")
+    hits: list[str] = []
+    for phrase in FORBIDDEN_PHRASES:
+        start = 0
+        while True:
+            index = scrubbed.find(phrase, start)
+            if index < 0:
+                break
+            prefix = scrubbed[max(0, index - 12):index]
+            if not any(word in prefix for word in _NEGATION_PREFIXES):
+                hits.append(phrase)
+                break
+            start = index + len(phrase)
+    return hits
+
+
+def find_forbidden_phrases(text: str) -> list[str]:
+    """Public wrapper used by the database report's FactGuard."""
+    return _forbidden_hits(text)
+
+
+def _iter_strings(value, path: str = ""):
+    if isinstance(value, str):
+        yield path, value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            child = f"{path}.{key}" if path else str(key)
+            yield from _iter_strings(item, child)
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _iter_strings(item, f"{path}[{index}]")
+
+
+def _scan_text(value, *, skip_suffixes: tuple[str, ...] = ()) -> str:
+    """Join string leaves for scanning, optionally skipping quote-only paths."""
+    return " ".join(
+        text
+        for path, text in _iter_strings(value)
+        if not any(path.endswith(suffix) for suffix in skip_suffixes)
+    )
+
+
+_NUMERIC_RE = re.compile(
+    r"(?:\d{4}[-/年]\d{1,2}[-/月]\d{1,2}"
+    r"|\d+(?:\.\d+)?\s*(?:万|亿|元|%|％|个|条|次|天|周|月|年|季度)"
+    r"|\b\d{4}\b)"
+)
+
+
+def _numeric_tokens(text: str) -> set[str]:
+    return {
+        re.sub(r"\s+", "", match.group(0))
+        for match in _NUMERIC_RE.finditer(text or "")
+    }
+
+
+def _allowed_numbers(norm_snapshot: dict | None, reference_bundle: dict | None) -> set[str]:
+    tokens: set[str] = set()
+    for value in (norm_snapshot or {}, reference_bundle or {}):
+        for _path, text in _iter_strings(value):
+            tokens.update(_numeric_tokens(text))
+    return tokens
+
+
+def validate_bundle(
+    bundle: dict,
+    norm_snapshot: dict | None = None,
+    reference_bundle: dict | None = None,
+) -> dict:
     """Validate a StrategyBundle.
+
+    ``reference_bundle`` is optional and used only to reject numeric/date
+    tokens introduced by an LLM merge.  Template validation leaves it None.
 
     Returns {"ok": bool, "errors": [...], "warnings": [...]}.
     """
@@ -329,10 +426,48 @@ def validate_bundle(bundle: dict, norm_snapshot: dict | None = None) -> dict:
                             )
                 else:
                     _require_text(errors, f"{action_path}.basis.gap", basis.get("gap"))
-            what = str(action.get("what") or "")
+                    if norm_snapshot is not None and isinstance(main_category, str):
+                        allowed_gaps = {
+                            _normalize_text(gap)
+                            for gap in (
+                                norm_snapshot.get("risks", {})
+                                .get(main_category, {})
+                                .get("gaps", [])
+                            )
+                        }
+                        gap_text = _normalize_text(basis.get("gap") or "")
+                        if gap_text and allowed_gaps and gap_text not in allowed_gaps:
+                            errors.append(
+                                f"{action_path}.basis.gap is not a main-risk gap"
+                            )
+            for text_key in ("what", "why"):
+                text = str(action.get(text_key) or "")
+                for phrase in GENERIC_PHRASES:
+                    if phrase in text:
+                        if len(text) <= 30:
+                            errors.append(
+                                f"{action_path}.{text_key} is too generic: {phrase}"
+                            )
+                        else:
+                            warnings.append(
+                                f"{action_path}.{text_key} uses a generic phrase: {phrase}"
+                            )
+
+        for list_key in ("prerequisites", "benefits", "benefit_metrics", "costs", "new_risks"):
+            for item in strategy.get(list_key) or []:
+                text = str(item or "")
+                for phrase in GENERIC_PHRASES:
+                    if phrase in text:
+                        errors.append(
+                            f"{path}.{list_key} is too generic: {phrase}"
+                        )
+        for text_key in ("verification", "stop_condition", "suitability", "sequence_rationale"):
+            text = str(strategy.get(text_key) or "")
             for phrase in GENERIC_PHRASES:
-                if phrase in what and len(what) <= 20:
-                    warnings.append(f"{action_path}.what is too generic: {phrase}")
+                if phrase in text:
+                    errors.append(
+                        f"{path}.{text_key} is too generic: {phrase}"
+                    )
 
     if len(strategies) >= 2 and len(archetypes) < 2:
         errors.append("the two strategies must use different archetypes")
@@ -417,6 +552,24 @@ def validate_bundle(bundle: dict, norm_snapshot: dict | None = None) -> dict:
     _require_list(errors, "pending_questions", bundle.get("pending_questions"))
     if isinstance(bundle.get("pending_questions"), list) and not bundle["pending_questions"]:
         errors.append("pending_questions must not be empty")
+    if (
+        norm_snapshot is not None
+        and isinstance(main_category, str)
+        and isinstance(bundle.get("pending_questions"), list)
+    ):
+        pending_blob = " ".join(
+            _normalize_text(item) for item in bundle["pending_questions"]
+        )
+        for gap in (
+            norm_snapshot.get("risks", {})
+            .get(main_category, {})
+            .get("gaps", [])
+        ):
+            normalized_gap = _normalize_text(gap)
+            if normalized_gap and normalized_gap not in pending_blob:
+                errors.append(
+                    f"pending_questions misses main-risk gap: {gap}"
+                )
 
     boundary = bundle.get("fact_boundary")
     if not isinstance(boundary, dict):
@@ -430,17 +583,41 @@ def validate_bundle(bundle: dict, norm_snapshot: dict | None = None) -> dict:
         if isinstance(boundary.get("not_claimed"), list) and not boundary["not_claimed"]:
             errors.append("fact_boundary.not_claimed must not be empty")
 
-    scan_text = " ".join(
-        [
-            str(main.get("reason") or ""),
-            str(main.get("why_main") or ""),
-            json.dumps(strategies, ensure_ascii=False),
-            json.dumps(comparison, ensure_ascii=False),
-            json.dumps(bundle.get("pending_questions"), ensure_ascii=False),
-        ]
-    )
-    for phrase in FORBIDDEN_PHRASES:
-        if phrase in scan_text:
-            errors.append(f"forbidden assertion found: {phrase}")
+    factual_text = {
+        "main_risk.reason": str(main.get("reason") or ""),
+        "main_risk.why_main": str(main.get("why_main") or ""),
+        "main_risk.why_not_runner_up": str(main.get("why_not_runner_up") or ""),
+        "secondary_risks": _scan_text(bundle.get("secondary_risks")),
+        "strategies": _scan_text(strategies, skip_suffixes=(".basis.quote",)),
+        "comparison": _scan_text(comparison),
+        "next_visit": _scan_text(next_visit),
+        "pending_questions": _scan_text(bundle.get("pending_questions")),
+    }
+    if isinstance(boundary, dict):
+        # ``known`` contains verbatim evidence quotes; those may legitimately
+        # contain phrases such as "预算已批".  ``not_claimed`` is explicitly a
+        # list of things *not* asserted.  Only assumptions are model-written.
+        factual_text["fact_boundary.assumptions"] = _scan_text(
+            boundary.get("assumptions")
+        )
+    for field, text in factual_text.items():
+        for phrase in _forbidden_hits(text):
+            errors.append(f"forbidden assertion found in {field}: {phrase}")
+        if norm_snapshot is not None:
+            current_seq = norm_snapshot.get("seq")
+            if isinstance(current_seq, int) and not isinstance(current_seq, bool):
+                for match in re.finditer(r"seq\s*(\d+)", text):
+                    if int(match.group(1)) > current_seq:
+                        errors.append(
+                            f"{field} references a future seq: {match.group(0)}"
+                        )
+
+    if reference_bundle is not None:
+        allowed_numbers = _allowed_numbers(norm_snapshot, reference_bundle)
+        current_numbers = _allowed_numbers(bundle, None)
+        for token in sorted(current_numbers - allowed_numbers):
+            errors.append(
+                f"new numeric/date token not found in snapshot/template: {token}"
+            )
 
     return {"ok": not errors, "errors": errors, "warnings": warnings}

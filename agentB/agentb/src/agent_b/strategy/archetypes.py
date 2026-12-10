@@ -682,11 +682,26 @@ SELECTION = {
 }
 
 
-def select_archetypes(category: str, status: str, level: str, mode: str) -> list[dict]:
-    """Return exactly two archetypes for the main risk."""
+def select_archetypes(
+    category: str,
+    status: str,
+    level: str,
+    mode: str,
+    evidence_count: int = 0,
+    gaps_count: int = 0,
+) -> list[dict]:
+    """Return exactly two archetypes for the main risk.
+
+    ``evidence_count``/``gaps_count`` are optional signals used to avoid an
+    action-oriented strategy when the main risk has no supporting evidence.
+    """
     if category not in SELECTION:
         raise ValueError(f"unknown category: {category}")
-    if mode == "information_insufficient" or status in ("uncertain", "absent"):
+    if (
+        mode == "information_insufficient"
+        or status in ("uncertain", "absent")
+        or (status == "present" and evidence_count <= 0)
+    ):
         band = "info"
     elif level in ("high", "critical"):
         band = "high"
