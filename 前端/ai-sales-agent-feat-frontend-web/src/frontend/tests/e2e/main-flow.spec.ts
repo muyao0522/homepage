@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-test('工作台 → 风险 → 证据 → 策略 → 复测 → 导出', async ({ page }) => {
-  await page.goto('/workbench')
-  await expect(page.getByRole('heading', { name: '今日工作台' })).toBeVisible()
+test('商机列表 → 风险 → 证据 → 策略 → 复测 → 导出', async ({ page }) => {
+  await page.goto('/opportunities')
+  await expect(page.getByRole('heading', { name: '我的商机' })).toBeVisible()
   await expect(page.locator('.el-table__body-wrapper tbody tr')).toHaveCount(8)
   await expect(page.getByText('case_01').first()).toBeVisible()
 
@@ -46,7 +46,7 @@ test('模型设置：未配置报错 → 输入 Key → 连接成功 → 保存'
 
   await page.getByRole('button', { name: '保存并启用' }).click()
   await expect(page.getByText('已保存并启用当前模型配置')).toBeVisible()
-  await expect(page.locator('.model-badge')).toContainText('DeepSeek')
+  await expect(page.locator('.status-pill')).toContainText('DeepSeek')
 })
 
 test('信息不足案例仍可加载并展示五类风险', async ({ page }) => {

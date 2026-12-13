@@ -208,10 +208,14 @@ select {
 }
 
 .side-row b {
+  min-width: 0;
   max-width: 140px;
   color: var(--text-primary);
   font-weight: 500;
   text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  line-height: 1.5;
 }
 
 .sub-nav {

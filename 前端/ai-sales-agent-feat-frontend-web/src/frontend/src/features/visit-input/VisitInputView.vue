@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import { Plus } from '@element-plus/icons-vue'
@@ -28,8 +28,48 @@ const caseStore = useCaseStore()
 
 const caseId = computed(() => String(route.params.caseId ?? ''))
 const editSeq = computed(() => Number(route.params.seq) || 0)
-const custom = computed(() => getCustomCase(caseId.value))
-const features = computed(() => [...(custom.value?.features ?? [])].sort((a, b) => a.seq - b.seq))
+// 数据库商机写 PostgreSQL；本地自定义商机写 localStorage；演示/官方案例只读。
+const mode = ref<'db' | 'local' | 'readonly'>('readonly')
+const displayName = ref('')
+const features = ref<FeatureRecord[]>([])
+const loading = ref(false)
+const loadError = ref('')
+
+async function load(): Promise<void> {
+  const id = caseId.value
+  loading.value = true
+  loadError.value = ''
+  try {
+    if (isDbCase(id)) {
+      await caseStore.loadCases()
+      mode.value = 'db'
+      displayName.value = caseStore.cases.find((item) => item.caseId === id)?.displayName ?? id
+      features.value = (await opportunityApi.visits(id)).sort((a, b) => a.seq - b.seq)
+    } else {
+      const found = getCustomCase(id)
+      if (found) {
+        mode.value = 'local'
+        displayName.value = found.displayName
+        features.value = [...found.features].sort((a, b) => a.seq - b.seq)
+      } else {
+        mode.value = 'readonly'
+        displayName.value = id
+        features.value = []
+      }
+    }
+  } catch (err) {
+    loadError.value = err instanceof Error ? err.message : '拜访数据加载失败'
+    features.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(load)
+watch(caseId, () => {
+  void load()
+})
+
 const existing = computed(() =>
   editSeq.value ? features.value.find((item) => item.seq === editSeq.value) : undefined,
 )
@@ -175,8 +215,8 @@ function buildFeature(): FeatureRecord {
 
 function validate(): FeatureRecord | null {
   errors.value = []
-  if (!custom.value) {
-    errors.value.push('官方案例只读，不能新增拜访；请新建自定义商机')
+  if (mode.value === 'readonly') {
+    errors.value.push('演示/官方案例只读，不能编辑拜访')
     return null
   }
   if (editSeq.value && !existing.value) {
@@ -201,31 +241,31 @@ function validate(): FeatureRecord | null {
 }
 
 async function save(): Promise<void> {
-  if (!custom.value) return
+  if (mode.value === 'readonly') return
   const feature = validate()
   if (!feature) return
   try {
-    if (isEdit.value) {
-      // 编辑：先更新数据库并让该帧及之后的分析失效，再更新本地缓存
-      if (isDbCase(caseId.value)) {
+    if (mode.value === 'db') {
+      if (isEdit.value) {
         await opportunityApi.updateVisit(caseId.value, feature)
         await opportunityApi.waitForReanalysis(caseId.value)
-      }
-      updateCustomVisit(caseId.value, editSeq.value, feature)
-    } else {
-      // 新拜访：先写数据库（触发 Agent A 判定 + Agent B 预测/策略），再更新本地缓存
-      if (isDbCase(caseId.value)) {
+      } else {
         await opportunityApi.appendVisit(caseId.value, feature)
       }
+    } else if (isEdit.value) {
+      updateCustomVisit(caseId.value, editSeq.value, feature)
+    } else {
+      const record = getCustomCase(caseId.value)
+      if (!record) throw new Error('自定义商机不存在')
       saveCustomCase({
-        ...custom.value,
-        features: [...custom.value.features, feature].sort((a, b) => a.seq - b.seq),
+        ...record,
+        features: [...record.features, feature].sort((a, b) => a.seq - b.seq),
       })
     }
     await caseStore.loadCases(true)
     await router.push(`/opportunities/${caseId.value}/risks?at=${feature.seq}`)
   } catch (err) {
-    errors.value.push(err instanceof Error ? err.message : '保存失败，请检查浏览器存储空间')
+    errors.value.push(err instanceof Error ? err.message : '保存失败')
   }
 }
 
@@ -234,9 +274,17 @@ async function remove(): Promise<void> {
   const ok = window.confirm(`确定删除第 ${editSeq.value} 次拜访吗？删除后 seq 会重新编号。`)
   if (!ok) return
   try {
-    if (isDbCase(caseId.value)) {
+    if (mode.value === 'db') {
       await opportunityApi.deleteVisit(caseId.value, editSeq.value)
       await opportunityApi.waitForReanalysis(caseId.value)
+      await caseStore.loadCases(true)
+      const remaining = await opportunityApi.visits(caseId.value)
+      if (!remaining.length) {
+        await router.push('/opportunities')
+        return
+      }
+      await router.push(`/opportunities/${caseId.value}/visits`)
+      return
     }
     deleteCustomVisit(caseId.value, editSeq.value)
     await caseStore.loadCases(true)
@@ -264,8 +312,8 @@ function cancel(): void {
           <p class="page-subtitle">
             {{
               isEdit
-                ? `修改「${custom?.displayName ?? caseId}」第 ${editSeq} 次拜访`
-                : `追加到「${custom?.displayName ?? caseId}」的轨迹末尾；保存后自动生成新的分析快照。`
+                ? `修改「${displayName || caseId}」第 ${editSeq} 次拜访`
+                : `追加到「${displayName || caseId}」的轨迹末尾；保存后自动生成新的分析快照。`
             }}
           </p>
         </div>
@@ -273,10 +321,26 @@ function cancel(): void {
       </div>
     </div>
 
-    <div v-if="!custom" class="section-card">
+    <div v-if="loading" class="section-card">
+      <div class="empty-box">
+        <strong>正在加载拜访数据…</strong>
+      </div>
+    </div>
+
+    <div v-else-if="loadError" class="section-card">
+      <div class="empty-box">
+        <strong>加载失败</strong>
+        <span>{{ loadError }}</span>
+        <div style="margin-top: 12px">
+          <el-button type="primary" @click="load">重试</el-button>
+        </div>
+      </div>
+    </div>
+
+    <div v-else-if="mode === 'readonly'" class="section-card">
       <div class="empty-box">
         <strong>该案例不可追加拜访</strong>
-        <span>只有自定义商机支持追加；官方案例是只读数据。</span>
+        <span>演示/官方案例是只读数据；数据库商机和本地自定义商机支持编辑拜访。</span>
         <div style="margin-top: 12px">
           <el-button type="primary" @click="router.push('/cases/new')">新建商机</el-button>
         </div>

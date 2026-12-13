@@ -27,7 +27,9 @@ const analysisStore = useAnalysisStore()
 const scenarioStore = useScenarioStore()
 const agentBStore = useAgentBStore()
 
-const usingAgent = computed(() => !USE_MOCK && (!isCustomCase(caseStore.caseId) || isDbCase(caseStore.caseId)))
+const usingAgent = computed(
+  () => !USE_MOCK && (!isCustomCase(caseStore.caseId) || isDbCase(caseStore.caseId)),
+)
 const includeOutcome = ref(false)
 const lastPatch = ref<AgentBWhatIfPatch | null>(null)
 

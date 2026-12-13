@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import threading
 import unittest
@@ -45,6 +46,15 @@ class TestApi(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         global BASE
+        # 产品默认不加载内置案例；API 契约测试临时装载数据集实例
+        from sale_paths import PKG
+
+        # 测试不调用真实模型：暂时移除共享配置注入的 Key，强制走盲判
+        cls._saved_keys = {
+            key: os.environ.pop(key, None)
+            for key in ("DEEPSEEK_API_KEY", "LLM_API_KEY")
+        }
+        SERVICE._load([PKG / "01_训练集", PKG / "02_学生测试集"])
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         port = cls.srv.server_address[1]
         BASE = f"http://127.0.0.1:{port}"
@@ -54,6 +64,10 @@ class TestApi(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.srv.shutdown()
+        SERVICE.cases.clear()
+        for key, value in cls._saved_keys.items():
+            if value:
+                os.environ[key] = value
 
     def test_health(self):
         code, body = _get("/api/health")
@@ -135,7 +149,9 @@ class TestApi(unittest.TestCase):
             code, body = _post("/api/cases", payload)
             self.assertEqual(code, 201, body)
             self.assertEqual((body["case_id"], body["seq"]), (case_id, 1))
-            self.assertEqual(body["risks"]["budget"]["status"], "present")
+            # 无 Key 时走盲判：可能判 present 或 uncertain，但证据必须带上
+            self.assertIn(body["risks"]["budget"]["status"], {"present", "uncertain"})
+            self.assertTrue(body["risks"]["budget"]["evidence"])
         finally:
             SERVICE.cases.pop(case_id, None)  # 不影响其它用例的案例计数
 

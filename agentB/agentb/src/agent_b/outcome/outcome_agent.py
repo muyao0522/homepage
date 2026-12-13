@@ -173,9 +173,14 @@ def _score_outcomes(risk_snapshot: dict) -> dict:
         + (0.8 if (status("relationship") == "present" and level("relationship") in ("high", "critical")) else 0.0)
     )
 
+    # 预算压力（跨年/收紧/预算口径）即使尚未形成预算风险，也会推动项目延期
+    budget_pressure_kw = any(
+        word in quotes_text("budget") for word in ("跨年", "收紧", "预算口径")
+    )
     delay_score = (
         (2.15 * sev("budget") if status("budget") == "present" else 0.25 * sev("budget"))
         + (0.65 if (status("budget") == "present" and budget_delay_kw) else 0.0)
+        + (3.0 if (status("budget") != "present" and budget_pressure_kw) else 0.0)
         + (0.45 * sev("timeline") if level("timeline") != "critical" else 0.0)
         + (0.40 * len(crit) if status("budget") == "present" else 0.0)
     )

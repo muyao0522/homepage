@@ -74,8 +74,8 @@ CATEGORY_GUIDE = {
         "有风险的样子：预算被明确拒绝、冻结、削减、跨年未批。"
         "以下都只是不确定，写 状态：无 + 确定性：uncertain，不要写成 出现："
         "“要量化效果才批预算”“审批路径已明确”“9 月锁预算”“预算在走流程但尚未获批”。"
-        "判定口径：只提到“预算口径收紧/需要审批”但还没有预算动作时，写 无 + uncertain；"
-        "出现报价区间、批复、冻结、削减、跨年未批等具体预算动作，才写 出现 + present。"
+        "判定口径：出现报价区间、批复、冻结、削减、跨年未批等具体预算动作，写 出现 + present；"
+        "只提到“预算口径收紧/需要审批”但还没有预算动作时，写 无 + uncertain。"
         "未提预算、未确认额度/审批层级/上会时间也是信息缺口，写 无 + uncertain。"
     ),
     "决策链": (
@@ -127,10 +127,10 @@ DEFAULT_MODEL = "deepseek-flash"
 # --watch 模式轮询 features.jsonl 的默认间隔（秒）。
 
 # 这些 HTTP 状态码通常是瞬时的，值得重试；401/403/400 等直接报错。
-RETRY_HTTP_STATUS = {429, 500, 502, 503, 504}
-MAX_RETRIES = 2                 # 首次请求 + 最多 2 次重试
+RETRY_HTTP_STATUS = {429, 500, 502, 503, 504, 520, 521, 522, 523, 524}
+MAX_RETRIES = 4                 # 首次请求 + 最多 4 次重试（含 Cloudflare 5xx）
 REQUEST_TIMEOUT = 120           # 单次请求超时（秒）
-TEMPERATURE = 0.2               # 低温度，减少风险判断的随机漂移
+TEMPERATURE = 0.0               # 温度 0：风险判定需要可复现，减少随机漂移
 MAX_TOKENS = 2048               # 每次只输出一个区块，2048 足够
 
 # ---------------------------------------------------------------------------
@@ -480,6 +480,9 @@ def call_model(
                 continue
             if exc.code == 401:
                 last_error += "（请检查 DEEPSEEK_API_KEY 是否正确）"
+            if exc.code == 402:
+                last_error = "账户余额不足（HTTP 402），请充值后重试"
+                raise RuntimeError(f"DeepSeek 请求失败：{last_error}") from exc
             raise RuntimeError(f"DeepSeek 请求失败：{last_error}") from exc
         except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as exc:
             last_error = str(exc)

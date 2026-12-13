@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const riskApiTarget = env.VITE_RISK_API_TARGET || 'http://127.0.0.1:8787'
   const agentBApiTarget = env.VITE_AGENT_B_API_TARGET || ''
+  const chatApiTarget = env.VITE_CHAT_BACKEND_TARGET || 'http://127.0.0.1:8788'
   const dbApiTarget = env.VITE_DB_API_TARGET || 'http://127.0.0.1:8790'
 
   const proxy: Record<
@@ -19,7 +20,9 @@ export default defineConfig(({ mode }) => {
   if (agentBApiTarget) {
     proxy['/api/agent-b'] = { target: agentBApiTarget, changeOrigin: true }
   }
-  // 数据库接口（商机/拜访/分析）走独立前缀，避免与 Agent A 的 /api/cases 冲突
+  // 对话编排后端独立部署，路径比 /api 更具体，需排在其前面。
+  proxy['/api/chat'] = { target: chatApiTarget, changeOrigin: true }
+  // 数据服务独立前缀，避免与 Agent A 的 /api/cases 冲突。
   proxy['/db-api'] = {
     target: dbApiTarget,
     changeOrigin: true,

@@ -17,6 +17,35 @@ export interface ApiErrorBody {
     message?: string
     details?: unknown
   }
+  // FastAPI 的 HTTPException / 参数校验错误放在 detail 里
+  detail?: unknown
+}
+
+interface ErrorDetail {
+  code?: string
+  message?: string
+  details?: unknown
+}
+
+/** 把 FastAPI 的 detail（字符串 / {code,message} / 校验错误数组）统一成 code+message。 */
+function normalizeDetail(detail: unknown): ErrorDetail {
+  if (!detail) return {}
+  if (typeof detail === 'string') return { message: detail }
+  if (Array.isArray(detail)) {
+    const first = detail[0] as { msg?: string; loc?: unknown[] } | undefined
+    if (first && typeof first.msg === 'string') {
+      const field = Array.isArray(first.loc)
+        ? first.loc.filter((part) => part !== 'body' && part !== 'query').join('.')
+        : ''
+      return { code: 'VALIDATION_ERROR', message: field ? `${field}：${first.msg}` : first.msg }
+    }
+    return { code: 'VALIDATION_ERROR', message: '请求参数校验失败' }
+  }
+  if (typeof detail === 'object') {
+    const value = detail as ErrorDetail
+    return { code: value.code, message: value.message, details: value.details }
+  }
+  return {}
 }
 
 export class ApiError extends Error {
@@ -46,10 +75,11 @@ export interface ApiClientOptions {
 }
 
 export function createApiClient(options: ApiClientOptions = {}): AxiosInstance {
+  // 不要在这里写死 Content-Type：上传 FormData 时会被强行标成 application/json，
+  // 后端解析不到 multipart 边界，直接返回 422。JSON 请求由 axios 自动补头。
   const instance = axios.create({
     baseURL: options.baseURL ?? '',
     timeout: options.timeout ?? 120_000,
-    headers: { 'Content-Type': 'application/json' },
   })
 
   if (USE_CONTRACT_MOCK) {
@@ -67,9 +97,10 @@ export function createApiClient(options: ApiClientOptions = {}): AxiosInstance {
         }
         const body = error.response?.data as ApiErrorBody | undefined
         const nested = body?.error
-        const code = nested?.code ?? body?.code
-        const message = nested?.message ?? body?.message
-        const details = nested?.details ?? body?.details
+        const detail = normalizeDetail(body?.detail)
+        const code = nested?.code ?? body?.code ?? detail.code
+        const message = nested?.message ?? body?.message ?? detail.message
+        const details = nested?.details ?? body?.details ?? detail.details
         if (code) {
           return Promise.reject(
             new ApiError(code, message ?? '请求失败', {
@@ -80,7 +111,7 @@ export function createApiClient(options: ApiClientOptions = {}): AxiosInstance {
           )
         }
         return Promise.reject(
-          new ApiError('NETWORK_ERROR', error.message || '网络请求失败', {
+          new ApiError('NETWORK_ERROR', message ?? (error.message || '网络请求失败'), {
             status: error.response?.status,
           }),
         )

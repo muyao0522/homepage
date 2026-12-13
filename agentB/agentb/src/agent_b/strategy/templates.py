@@ -251,13 +251,14 @@ def _build_comparison(strategies: list[dict], preferred_archetype: str) -> dict:
 
 
 def _pending_questions(category: str, gaps: list[str]) -> list[str]:
-    questions = [gap for gap in gaps if gap]
+    # 校验要求 pending_questions 覆盖主风险的全部缺口，不能截断
+    questions = [gap for gap in dict.fromkeys(gaps) if gap]
     for question in DEFAULT_QUESTIONS.get(category, []):
         if len(questions) >= 3:
             break
         if question not in questions:
             questions.append(question)
-    return questions[:4]
+    return questions[:8]
 
 
 def _fact_boundary(

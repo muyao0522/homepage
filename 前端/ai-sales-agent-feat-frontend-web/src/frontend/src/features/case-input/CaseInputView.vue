@@ -3,7 +3,6 @@ import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus, Upload } from '@element-plus/icons-vue'
 import { useCaseStore } from '@/stores/case'
-import { saveCustomCase } from '@/mocks/customCases'
 import { opportunityApi } from '@/api/opportunities'
 import { featureRecordSchema } from '@/api/schemas'
 import { downloadText } from '@/utils/export'
@@ -143,13 +142,6 @@ async function save(): Promise<void> {
   try {
     // 先写入数据库：由数据服务调用 Agent A 判定、Agent B 预测与策略，并落库
     await opportunityApi.create(form.displayName.trim(), form.customer.trim(), feature)
-    saveCustomCase({
-      caseId: feature.case_id,
-      displayName: form.displayName.trim(),
-      customer: form.customer.trim() || undefined,
-      features: [feature],
-      createdAt: new Date().toISOString(),
-    })
     await caseStore.loadCases(true)
     await router.push(`/opportunities/${feature.case_id}/risks?at=1`)
   } catch (err) {
@@ -201,13 +193,6 @@ async function onFile(event: Event): Promise<void> {
     for (const record of sorted.slice(1)) {
       await opportunityApi.appendVisit(caseId, record)
     }
-    saveCustomCase({
-      caseId,
-      displayName,
-      customer: form.customer.trim() || undefined,
-      features: sorted,
-      createdAt: new Date().toISOString(),
-    })
     await caseStore.loadCases(true)
     await router.push(`/opportunities/${caseId}/risks?at=${sorted[sorted.length - 1]!.seq}`)
   } catch (err) {

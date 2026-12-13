@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { User } from '@element-plus/icons-vue'
+import { User, Setting } from '@element-plus/icons-vue'
 import { useCaseStore } from '@/stores/case'
-import { useModelStore } from '@/stores/model'
-import ModelStatusBadge from '@/components/ModelStatusBadge.vue'
+import CompanionPet from '@/components/CompanionPet.vue'
 
 const caseStore = useCaseStore()
-const modelStore = useModelStore()
 const route = useRoute()
 const router = useRouter()
 
 onMounted(async () => {
-  await Promise.all([caseStore.loadCases(), modelStore.load()])
-  if (!caseStore.caseId && caseStore.cases[0]) {
-    caseStore.caseId = caseStore.cases[0].caseId
+  await caseStore.loadCases()
+  // 本地持久化的 caseId 可能指向已删除的商机，回落到第一个商机或清空。
+  if (!caseStore.cases.some((item) => item.caseId === caseStore.caseId)) {
+    caseStore.caseId = caseStore.cases[0]?.caseId ?? ''
   }
 })
 
@@ -33,7 +32,7 @@ function onCaseChange(caseId: string): void {
   <div class="shell">
     <header class="topbar">
       <div class="topbar-inner">
-        <RouterLink class="brand" to="/workbench">
+        <RouterLink class="brand" to="/chat">
           <span class="brand-mark" aria-hidden="true">
             <span></span><span></span><span></span>
           </span>
@@ -43,8 +42,8 @@ function onCaseChange(caseId: string): void {
         </RouterLink>
 
         <nav class="nav" aria-label="主导航">
-          <RouterLink class="nav-item" :class="{ active: isActive('/workbench') }" to="/workbench">
-            今日工作台
+          <RouterLink class="nav-item" :class="{ active: isActive('/chat') }" to="/chat">
+            对话
           </RouterLink>
           <RouterLink
             class="nav-item"
@@ -55,9 +54,6 @@ function onCaseChange(caseId: string): void {
           </RouterLink>
           <RouterLink class="nav-item" :class="{ active: isActive('/visits') }" to="/visits">
             拜访计划
-          </RouterLink>
-          <RouterLink class="nav-item" :class="{ active: isActive('/evals') }" to="/evals">
-            评测报告
           </RouterLink>
         </nav>
 
@@ -77,12 +73,14 @@ function onCaseChange(caseId: string): void {
               :value="item.caseId"
             />
           </el-select>
-          <ModelStatusBadge
-            :configured="modelStore.configured"
-            :provider-name="modelStore.activeProvider.name"
-            :model="modelStore.active.model"
-          />
-          <span class="tag-demo">Mock 数据</span>
+          <RouterLink
+            class="settings-link"
+            :class="{ active: isActive('/settings/models') }"
+            to="/settings/models"
+          >
+            <el-icon><Setting /></el-icon>
+            模型设置
+          </RouterLink>
           <span class="avatar" aria-label="当前用户">
             <el-icon><User /></el-icon>
           </span>
@@ -93,6 +91,8 @@ function onCaseChange(caseId: string): void {
     <main class="shell-main">
       <RouterView />
     </main>
+
+    <CompanionPet />
   </div>
 </template>
 
@@ -219,6 +219,23 @@ function onCaseChange(caseId: string): void {
   color: var(--brand-deep);
   background: var(--brand-weak);
   border: 1px solid rgba(108, 91, 246, 0.2);
+}
+
+.settings-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.settings-link:hover,
+.settings-link.active {
+  color: var(--brand-deep);
+  background: var(--brand-weak);
 }
 
 .shell-main {

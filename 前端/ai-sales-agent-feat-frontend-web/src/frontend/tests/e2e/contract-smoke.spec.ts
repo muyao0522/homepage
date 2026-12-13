@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 const BASE = 'http://127.0.0.1:5174'
 const URLS = {
-  workbench: `${BASE}/workbench`,
+  opportunities: `${BASE}/opportunities`,
   risks: `${BASE}/opportunities/case_01/risks?at=20`,
   outcome: `${BASE}/opportunities/case_01/outcome?at=20`,
   strategy: `${BASE}/opportunities/case_01/strategy?at=20`,
@@ -15,9 +15,9 @@ test.skip(
   '需要先启动契约模式：npm run dev -- --mode contract --port 5174',
 )
 
-test('契约模式：工作台与风险页使用 Agent A 数据', async ({ page }) => {
-  await page.goto(URLS.workbench)
-  await expect(page.getByRole('heading', { name: '今日工作台' })).toBeVisible({ timeout: 20_000 })
+test('契约模式：商机列表与风险页使用 Agent A 数据', async ({ page }) => {
+  await page.goto(URLS.opportunities)
+  await expect(page.getByRole('heading', { name: '我的商机' })).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('.el-table__body-wrapper tbody tr')).toHaveCount(8)
 
   await page.goto(URLS.risks)

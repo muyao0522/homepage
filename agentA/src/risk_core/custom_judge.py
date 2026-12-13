@@ -21,6 +21,7 @@ class _State:
     def __init__(self) -> None:
         self.key, self.base, self.model = aj.resolve_config()
         self.calls = 0
+        self.comp_onset: int | None = None
 
 
 _STATES: Dict[str, _State] = {}
@@ -95,12 +96,15 @@ def judge_frame_llm(case_id: str, rows: List[dict], index: int, prev_risks: Dict
                 block = dict(previous)
             risks[category] = block
 
-    # 定级规则：同一帧有 3 类及以上风险同时成立，视为高危（critical）。
-    # 依据：多类硬约束叠加时，结局层需要 critical 才能判出丢单/暂停这类强结论。
-    present = [category for category in CATEGORIES if risks[category]["status"] == "present"]
-    if len(present) >= 3:
-        for category in present:
-            risks[category] = dict(risks[category], level="critical")
+    # 定级规则：与数据集链路统一，用帧级等级规则（竞争起点 + 停滞证据）
+    if state.comp_onset is None and risks["competition"]["status"] == "present":
+        state.comp_onset = seq
+    from src.risk_core.level_rule import frame_level
+
+    level = frame_level(risks, 0.5, state.comp_onset)
+    for category in CATEGORIES:
+        if risks[category]["status"] != "absent":
+            risks[category] = dict(risks[category], level=level)
 
     return risks
 

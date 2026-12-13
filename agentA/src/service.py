@@ -312,13 +312,13 @@ class RiskService:
         max_seq = int(st.rows[-1]["seq"])
         if seq <= max_seq:
             raise ApiError("SEQ_CONFLICT", 409, f"帧号必须大于当前最大值 {max_seq}", {"max_seq": max_seq})
+        if seq != max_seq + 1:
+            raise ApiError("SEQ_CONFLICT", 409, "必须按顺序追加拜访")
 
         row = dict(payload)
         row["case_id"] = case_id
         rows_ext = st.rows + [row]
         is_custom = st.dir is None
-        if is_custom and seq != max_seq + 1:
-            raise ApiError("SEQ_CONFLICT", 409, "自建商机必须按顺序追加拜访")
 
         if is_custom and _judge_mode() == "llm":
             prev_risks = st.snapshots[-1]["risks"] if st.snapshots else {}

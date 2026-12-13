@@ -136,6 +136,8 @@ export interface ModelConfig {
   temperature?: number
   maxTokens?: number
   useServerKey: boolean
+  hasKey?: boolean
+  keyMasked?: string
 }
 
 export interface ModelInfo {

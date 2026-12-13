@@ -15,6 +15,7 @@ declare module 'vue' {
     AgentBModeControl: typeof import('./components/AgentBModeControl.vue')['default']
     BaseChart: typeof import('./components/BaseChart.vue')['default']
     ChangeValueView: typeof import('./components/ChangeValueView.vue')['default']
+    CompanionPet: typeof import('./components/CompanionPet.vue')['default']
     ElAlert: typeof import('element-plus/es')['ElAlert']
     ElButton: typeof import('element-plus/es')['ElButton']
     ElCheckbox: typeof import('element-plus/es')['ElCheckbox']
@@ -29,11 +30,14 @@ declare module 'vue' {
     ElInput: typeof import('element-plus/es')['ElInput']
     ElInputNumber: typeof import('element-plus/es')['ElInputNumber']
     ElOption: typeof import('element-plus/es')['ElOption']
+    ElRadioButton: typeof import('element-plus/es')['ElRadioButton']
+    ElRadioGroup: typeof import('element-plus/es')['ElRadioGroup']
     ElSelect: typeof import('element-plus/es')['ElSelect']
     ElSlider: typeof import('element-plus/es')['ElSlider']
     ElSwitch: typeof import('element-plus/es')['ElSwitch']
     ElTable: typeof import('element-plus/es')['ElTable']
     ElTableColumn: typeof import('element-plus/es')['ElTableColumn']
+    ElTag: typeof import('element-plus/es')['ElTag']
     EmptyState: typeof import('./components/EmptyState.vue')['default']
     EvidenceIntegrityBadge: typeof import('./components/EvidenceIntegrityBadge.vue')['default']
     ExportDialog: typeof import('./components/ExportDialog.vue')['default']
@@ -47,5 +51,8 @@ declare module 'vue' {
     StageBadge: typeof import('./components/StageBadge.vue')['default']
     StageStepper: typeof import('./components/StageStepper.vue')['default']
     StrategyBoardV2: typeof import('./components/StrategyBoardV2.vue')['default']
+  }
+  export interface GlobalDirectives {
+    vLoading: typeof import('element-plus/es')['ElLoadingDirective']
   }
 }

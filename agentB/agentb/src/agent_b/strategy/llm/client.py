@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """Minimal OpenAI-compatible JSON client using only the standard library."""
 from __future__ import annotations
 
@@ -103,7 +103,7 @@ class OpenAICompatibleClient:
         base_url: str,
         model: str,
         timeout: float = 60.0,
-        max_tokens: int = 8000,
+        max_tokens: int = 16000,
         temperature: float = 0.0,
         max_retries: int = 2,
         thinking: str | None = None,
@@ -243,8 +243,9 @@ def client_from_env() -> OpenAICompatibleClient | None:
         base_url=base_url or "https://api.openai.com/v1",
         model=model,
         timeout=_env_float("LLM_TIMEOUT", 60.0),
-        max_tokens=_env_int("LLM_MAX_TOKENS", 8000),
+        max_tokens=_env_int("LLM_MAX_TOKENS", 16000),
         temperature=_env_float("LLM_TEMPERATURE", 0.0),
         thinking=thinking,
         reasoning_effort=reasoning_effort,
     )
+

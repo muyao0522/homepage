@@ -5,9 +5,9 @@
     <div class="section-card not-found">
       <div class="code">404</div>
       <h1>页面不存在</h1>
-      <p class="muted">请检查地址，或返回工作台重新选择案例。</p>
-      <RouterLink to="/workbench">
-        <el-button type="primary">返回今日工作台</el-button>
+      <p class="muted">请检查地址，或返回商机列表重新选择案例。</p>
+      <RouterLink to="/opportunities">
+        <el-button type="primary">返回我的商机</el-button>
       </RouterLink>
     </div>
   </div>

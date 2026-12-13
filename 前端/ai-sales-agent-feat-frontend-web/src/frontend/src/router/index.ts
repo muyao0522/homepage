@@ -8,11 +8,20 @@ const router = createRouter({
       path: '/',
       component: AppShell,
       children: [
-        { path: '', redirect: '/workbench' },
+        { path: '', redirect: '/chat' },
+        {
+          path: 'chat',
+          name: 'chat',
+          component: () => import('@/features/chat/ChatView.vue'),
+        },
+        {
+          path: 'chat/:sessionId',
+          name: 'chat-session',
+          component: () => import('@/features/chat/ChatView.vue'),
+        },
         {
           path: 'workbench',
-          name: 'workbench',
-          component: () => import('@/features/workbench/WorkbenchView.vue'),
+          redirect: '/opportunities',
         },
         {
           path: 'opportunities',
@@ -88,11 +97,6 @@ const router = createRouter({
           path: 'visits',
           name: 'visits',
           component: () => import('@/features/visits/VisitsView.vue'),
-        },
-        {
-          path: 'evals',
-          name: 'evals',
-          component: () => import('@/features/eval/EvalView.vue'),
         },
         {
           path: 'settings/models',

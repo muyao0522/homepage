@@ -185,7 +185,7 @@ function clearKey(): void {
             <div>
               <div class="field-label">API Key</div>
               <div class="field-hint">
-                仅保存在当前浏览器会话，关闭页面即清空；不会进入构建产物。
+                测试时只保留在当前会话；保存后写入后端共享配置，供对话抽取和 Agent A/B 共用。
               </div>
             </div>
             <el-switch
@@ -201,7 +201,11 @@ function clearKey(): void {
               type="password"
               show-password
               :disabled="form.useServerKey"
-              :placeholder="form.useServerKey ? '由后端环境变量提供' : maskedKey || '粘贴 API Key'"
+              :placeholder="
+                form.useServerKey
+                  ? `服务端已配置${active.keyMasked ? '：' + active.keyMasked : ''}`
+                  : maskedKey || '粘贴 API Key'
+              "
               clearable
             >
               <template #prefix
@@ -214,7 +218,7 @@ function clearKey(): void {
           </div>
           <div v-if="form.useServerKey" class="server-key-tip">
             <el-icon><Lock /></el-icon>
-            使用后端环境变量中的 Key；前端不接触真实 Key。
+            服务端已配置：{{ active.keyMasked || '已配置' }}；关闭后可只测试当前输入框里的 Key。
           </div>
         </div>
 
@@ -259,8 +263,9 @@ function clearKey(): void {
           <div>
             <b>安全边界</b>
             <p>
-              生产环境使用后端环境变量中的 Key；前端只做配置与连接测试，不直连模型厂商。 不要把 Key
-              写进 <code>VITE_*</code>、源码、URL 或导出文件。
+              Key 保存在后端 <code>runtime/model_config.json</code>（已
+              gitignore），不进入构建产物； 前端只做配置与连接测试，不直连模型厂商。不要把 Key 写进
+              <code>VITE_*</code>、源码、URL 或导出文件。
             </p>
           </div>
         </div>

@@ -24,7 +24,9 @@ const caseStore = useCaseStore()
 const analysisStore = useAnalysisStore()
 const agentBStore = useAgentBStore()
 
-const usingAgent = computed(() => !USE_MOCK && (!isCustomCase(caseStore.caseId) || isDbCase(caseStore.caseId)))
+const usingAgent = computed(
+  () => !USE_MOCK && (!isCustomCase(caseStore.caseId) || isDbCase(caseStore.caseId)),
+)
 const snapshot = computed(() => analysisStore.getSnapshot(caseStore.selectedSeq))
 const localPrediction = computed(() => analysisStore.getOutcome(caseStore.selectedSeq))
 const agentOutcome = computed(() => agentBStore.result?.outcome ?? null)

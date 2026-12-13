@@ -243,6 +243,8 @@ export const modelConfigSchema = z.object({
   temperature: z.number().min(0).max(2).optional(),
   maxTokens: z.number().int().min(1).optional(),
   useServerKey: z.boolean(),
+  hasKey: z.boolean().optional(),
+  keyMasked: z.string().optional(),
 })
 
 export const modelTestResultSchema = z.object({

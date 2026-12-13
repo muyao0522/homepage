@@ -76,9 +76,7 @@ async function buildDbBundle(caseId: string, features: FeatureRecord[]): Promise
   const analyses = await mapWithLimit(seqs, 4, (seq) => opportunityApi.analysis(caseId, seq))
   const found = analyses.filter((item): item is DbAnalysis => Boolean(item))
   const risks = found.map((item) => item.snapshot)
-  const outcomes = found.map(
-    (item) => item.report?.outcome ?? predictOutcome(item.snapshot),
-  )
+  const outcomes = found.map((item) => item.report?.outcome ?? predictOutcome(item.snapshot))
   return {
     caseId,
     risks,
@@ -93,14 +91,29 @@ async function buildDbBundle(caseId: string, features: FeatureRecord[]): Promise
   }
 }
 
+function demoFeatures(caseId: string): FeatureRecord[] | undefined {
+  const records = MOCK_DATASET.featuresByCase[caseId]
+  return records ? clone(records) : undefined
+}
+
 export const caseService = {
   async list(): Promise<CaseSummary[]> {
-    if (USE_MOCK) return [...customCaseSummaries(), ...MOCK_DATASET.summaries]
+    const custom = customCaseSummaries()
+    const demo = MOCK_DATASET.summaries
+    if (USE_MOCK) return [...custom, ...demo]
+
     const [dbCases, official] = await Promise.all([
       opportunityApi.list().catch(() => [] as DbOpportunity[]),
       riskAgent.listCases().catch(() => [] as CaseSummary[]),
     ])
-    return [...dbCases.map(toDbSummary), ...official.map(withUiMeta)]
+    const seen = new Set(dbCases.map((item) => item.case_id))
+    // custom_db_ 商机以数据库为唯一来源：Agent A 内存里可能残留已删除的案例。
+    const officialCases = official
+      .map(withUiMeta)
+      .filter((item) => !isDbCase(item.caseId) && !seen.has(item.caseId))
+    for (const item of officialCases) seen.add(item.caseId)
+    const demoCases = demo.filter((item) => !seen.has(item.caseId))
+    return [...dbCases.map(toDbSummary), ...officialCases, ...demoCases]
   },
 
   async features(caseId: string): Promise<FeatureRecord[]> {
@@ -110,10 +123,10 @@ export const caseService = {
     }
     const custom = getCustomCase(caseId)
     if (custom) return clone(custom.features)
+    const demo = demoFeatures(caseId)
+    if (demo) return demo
     if (USE_MOCK) {
-      const records = MOCK_DATASET.featuresByCase[caseId]
-      if (!records) throw new ApiError('CASE_NOT_FOUND', `案例 ${caseId} 不存在`)
-      return clone(records)
+      throw new ApiError('CASE_NOT_FOUND', `案例 ${caseId} 不存在`)
     }
     return riskAgent.listFeatures(caseId)
   },
@@ -121,13 +134,17 @@ export const caseService = {
 
 export const analysisService = {
   async getCached(caseId: string): Promise<AnalysisBundle | null> {
-    if (USE_MOCK || isCustomCase(caseId) || isDbCase(caseId)) return null
+    if (USE_MOCK || isCustomCase(caseId) || isDbCase(caseId) || demoFeatures(caseId)) {
+      return null
+    }
     return riskAgent.getCachedBundle(caseId)
   },
 
   async run(caseId: string, features: FeatureRecord[]): Promise<AnalysisBundle> {
     if (isDbCase(caseId)) return buildDbBundle(caseId, features)
-    if (USE_MOCK || isCustomCase(caseId)) return analyzeCase(caseId, features)
+    if (USE_MOCK || isCustomCase(caseId) || demoFeatures(caseId)) {
+      return analyzeCase(caseId, features)
+    }
     return riskAgent.buildBundle(caseId, features)
   },
 }

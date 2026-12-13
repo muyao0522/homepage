@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Plus } from '@element-plus/icons-vue'
 import { useCaseStore } from '@/stores/case'
@@ -12,16 +12,46 @@ const router = useRouter()
 const caseStore = useCaseStore()
 
 const caseId = computed(() => String(route.params.caseId ?? ''))
-const refreshTick = ref(0)
+const mode = ref<'db' | 'local' | 'readonly'>('readonly')
+const displayName = ref('')
+const features = ref<FeatureRecord[]>([])
+const loading = ref(false)
+const error = ref('')
 
-const custom = computed(() => {
-  void refreshTick.value
-  return getCustomCase(caseId.value)
+async function load(): Promise<void> {
+  const id = caseId.value
+  loading.value = true
+  error.value = ''
+  try {
+    if (isDbCase(id)) {
+      await caseStore.loadCases()
+      mode.value = 'db'
+      displayName.value = caseStore.cases.find((item) => item.caseId === id)?.displayName ?? id
+      features.value = (await opportunityApi.visits(id)).sort((a, b) => a.seq - b.seq)
+    } else {
+      const custom = getCustomCase(id)
+      if (custom) {
+        mode.value = 'local'
+        displayName.value = custom.displayName
+        features.value = [...custom.features].sort((a, b) => a.seq - b.seq)
+      } else {
+        mode.value = 'readonly'
+        displayName.value = id
+        features.value = []
+      }
+    }
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : '拜访列表加载失败'
+    features.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(load)
+watch(caseId, () => {
+  void load()
 })
-
-const features = computed(() =>
-  custom.value ? [...custom.value.features].sort((a, b) => a.seq - b.seq) : [],
-)
 
 function editVisit(seq: number): void {
   void router.push(`/opportunities/${caseId.value}/visits/${seq}/edit`)
@@ -36,21 +66,29 @@ function addVisit(): void {
 }
 
 async function removeVisit(seq: number, date: string): Promise<void> {
-  if (!custom.value) return
-  const ok = window.confirm(`确定删除第 ${seq} 次拜访（${date}）吗？删除后 seq 会重新编号。`)
-  if (!ok) return
+  const tip =
+    mode.value === 'db' ? '删除后会触发重新分析，后续 seq 会重新编号。' : '删除后 seq 会重新编号。'
+  if (!window.confirm(`确定删除第 ${seq} 次拜访（${date}）吗？${tip}`)) return
   try {
-    if (isDbCase(caseId.value)) {
+    if (mode.value === 'db') {
       await opportunityApi.deleteVisit(caseId.value, seq)
       await opportunityApi.waitForReanalysis(caseId.value)
+      await caseStore.loadCases(true)
+      const remaining = (await opportunityApi.visits(caseId.value)).sort((a, b) => a.seq - b.seq)
+      if (!remaining.length) {
+        await router.push('/opportunities')
+        return
+      }
+      features.value = remaining
+    } else {
+      deleteCustomVisit(caseId.value, seq)
+      await caseStore.loadCases(true)
+      if (!getCustomCase(caseId.value)) {
+        await router.push('/opportunities')
+        return
+      }
+      await load()
     }
-    deleteCustomVisit(caseId.value, seq)
-    await caseStore.loadCases(true)
-    if (!getCustomCase(caseId.value)) {
-      await router.push('/opportunities')
-      return
-    }
-    refreshTick.value += 1
   } catch (err) {
     window.alert(err instanceof Error ? err.message : '删除失败')
   }
@@ -67,21 +105,44 @@ function back(): void {
       <div class="head-row">
         <div>
           <h1 class="page-title">拜访管理</h1>
-          <p class="page-subtitle">
-            {{ custom?.displayName ?? caseId }} · 共 {{ features.length }} 次拜访
-          </p>
+          <p class="page-subtitle">{{ displayName || caseId }} · 共 {{ features.length }} 次拜访</p>
         </div>
         <div class="head-actions">
-          <el-button :icon="Plus" type="primary" @click="addVisit">新增拜访</el-button>
+          <el-button v-if="mode !== 'readonly'" :icon="Plus" type="primary" @click="addVisit">
+            新增拜访
+          </el-button>
           <el-button @click="back">返回详情</el-button>
         </div>
       </div>
     </div>
 
-    <div v-if="!custom" class="section-card">
+    <div v-if="loading" class="section-card">
+      <div class="empty-box">
+        <strong>正在加载拜访记录…</strong>
+      </div>
+    </div>
+
+    <div v-else-if="error" class="section-card">
+      <div class="empty-box">
+        <strong>加载失败</strong>
+        <span>{{ error }}</span>
+        <div style="margin-top: 12px">
+          <el-button type="primary" @click="load">重试</el-button>
+        </div>
+      </div>
+    </div>
+
+    <div v-else-if="mode === 'readonly'" class="section-card">
       <div class="empty-box">
         <strong>该案例不可管理拜访</strong>
-        <span>只有自定义商机支持编辑或删除拜访；官方案例是只读数据。</span>
+        <span>演示/官方案例为只读数据；数据库商机和本地自定义商机支持编辑或删除拜访。</span>
+      </div>
+    </div>
+
+    <div v-else-if="!features.length" class="section-card">
+      <div class="empty-box">
+        <strong>该商机还没有拜访记录</strong>
+        <span>新增一条拜访后，系统会自动生成新的风险与结局分析。</span>
       </div>
     </div>
 
@@ -114,9 +175,13 @@ function back(): void {
       </el-table>
 
       <div class="footnote">
-        <span class="tag-demo">自定义案例</span>
+        <span class="tag-demo">{{ mode === 'db' ? '数据库商机' : '本地商机' }}</span>
         <span class="muted small">
-          删除拜访会重新编号后续 seq，并重新计算 cadence；只影响当前浏览器的本地数据。
+          {{
+            mode === 'db'
+              ? '修改或删除会写回 PostgreSQL，并自动触发重新分析。'
+              : '只影响当前浏览器的本地数据。'
+          }}
         </span>
       </div>
     </div>

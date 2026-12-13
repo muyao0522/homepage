@@ -20,7 +20,9 @@ const strategyStore = useStrategyStore()
 const agentBStore = useAgentBStore()
 
 const selectedKey = ref<RiskKey>('budget')
-const usingAgent = computed(() => !USE_MOCK && (!isCustomCase(caseStore.caseId) || isDbCase(caseStore.caseId)))
+const usingAgent = computed(
+  () => !USE_MOCK && (!isCustomCase(caseStore.caseId) || isDbCase(caseStore.caseId)),
+)
 const snapshot = computed(() => analysisStore.getSnapshot(caseStore.selectedSeq))
 
 watch(

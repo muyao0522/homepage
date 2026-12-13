@@ -15,8 +15,7 @@ import {
 import { useCaseStore } from '@/stores/case'
 import { useAnalysisStore } from '@/stores/analysis'
 import { useScenarioStore } from '@/stores/scenario'
-import { useModelStore } from '@/stores/model'
-import { deleteCustomCase, updateCustomCaseMeta } from '@/mocks/customCases'
+import { deleteCustomCase, isCustomCase, updateCustomCaseMeta } from '@/mocks/customCases'
 import { isDbCase, opportunityApi } from '@/api/opportunities'
 import { RISK_KEYS, RISK_LABELS, type RiskKey } from '@/types/domain'
 import SeqCutoffControl from '@/components/SeqCutoffControl.vue'
@@ -31,7 +30,6 @@ const router = useRouter()
 const caseStore = useCaseStore()
 const analysisStore = useAnalysisStore()
 const scenarioStore = useScenarioStore()
-const modelStore = useModelStore()
 
 const exportOpen = ref(false)
 const editOpen = ref(false)
@@ -40,6 +38,8 @@ const editCustomer = ref('')
 
 const caseId = computed(() => String(route.params.caseId ?? ''))
 const summary = computed(() => caseStore.currentSummary)
+// 数据库商机和本地自定义商机可管理；演示/官方案例保持只读。
+const manageable = computed(() => Boolean(summary.value?.isCustom) || isDbCase(caseId.value))
 const snapshot = computed(() => analysisStore.getSnapshot(caseStore.selectedSeq))
 const currentStage = computed(
   () => snapshot.value?.context.stage ?? summary.value?.latestStage ?? '需求确认',
@@ -139,39 +139,50 @@ function openRisk(key: RiskKey): void {
 }
 
 function openEditCase(): void {
-  if (!summary.value?.isCustom) return
-  editName.value = summary.value.displayName ?? ''
-  editCustomer.value = summary.value.customer ?? ''
+  if (!manageable.value) return
+  editName.value = summary.value?.displayName ?? ''
+  editCustomer.value = summary.value?.customer ?? ''
   editOpen.value = true
 }
 
 async function saveEditCase(): Promise<void> {
-  if (!summary.value?.isCustom) return
-  if (isDbCase(caseId.value)) {
-    await opportunityApi.updateOpportunity(
-      caseId.value,
-      editName.value.trim(),
-      editCustomer.value.trim(),
-    )
+  if (!manageable.value) return
+  const name = editName.value.trim()
+  const customer = editCustomer.value.trim()
+  try {
+    if (isDbCase(caseId.value)) {
+      await opportunityApi.updateOpportunity(caseId.value, name, customer)
+    } else {
+      updateCustomCaseMeta(caseId.value, {
+        displayName: editName.value,
+        customer: editCustomer.value,
+      })
+    }
+    await caseStore.loadCases(true)
+    editOpen.value = false
+  } catch (err) {
+    window.alert(err instanceof Error ? err.message : '保存失败')
   }
-  updateCustomCaseMeta(caseId.value, {
-    displayName: editName.value,
-    customer: editCustomer.value,
-  })
-  await caseStore.loadCases(true)
-  editOpen.value = false
 }
 
 async function deleteCase(): Promise<void> {
-  if (!summary.value?.isCustom) return
-  const ok = window.confirm(`确定删除商机「${summary.value.displayName ?? caseId.value}」吗？`)
+  if (!manageable.value) return
+  const name = summary.value?.displayName ?? caseId.value
+  const ok = window.confirm(
+    `确定删除商机「${name}」吗？相关拜访记录和拜访计划会一并删除，此操作不可恢复。`,
+  )
   if (!ok) return
-  if (isDbCase(caseId.value)) {
-    await opportunityApi.deleteOpportunity(caseId.value)
+  try {
+    if (isDbCase(caseId.value)) {
+      await opportunityApi.deleteOpportunity(caseId.value)
+    } else {
+      deleteCustomCase(caseId.value)
+    }
+    await caseStore.loadCases(true)
+    await router.push('/opportunities')
+  } catch (err) {
+    window.alert(err instanceof Error ? err.message : '删除失败')
   }
-  deleteCustomCase(caseId.value)
-  await caseStore.loadCases(true)
-  await router.push('/opportunities')
 }
 
 function onCaseCommand(command: string): void {
@@ -188,9 +199,10 @@ function onCaseCommand(command: string): void {
           <div class="title-line">
             <h1 class="page-title">{{ summary?.displayName ?? caseId }}</h1>
             <span class="chip">{{ caseId }}</span>
-            <span v-if="summary?.demoMeta" class="tag-demo">演示名称</span>
-            <span v-if="summary?.isCustom" class="tag-demo">自定义</span>
-            <span class="tag-demo">Mock 分析</span>
+            <span v-if="isDbCase(caseId)" class="tag-demo">数据库</span>
+            <span v-else-if="isCustomCase(caseId)" class="tag-demo">本地</span>
+            <span v-else-if="summary?.demoMeta" class="tag-demo">演示</span>
+            <span v-else class="tag-demo">官方</span>
           </div>
           <p class="page-subtitle">
             客户：{{ summary?.customer ?? '—' }} · {{ summary?.firstDate }} →
@@ -200,14 +212,14 @@ function onCaseCommand(command: string): void {
         </div>
         <div class="head-actions">
           <el-button
-            v-if="summary?.isCustom"
+            v-if="manageable"
             type="primary"
             plain
             @click="router.push(`/opportunities/${caseId}/visits`)"
           >
             拜访管理
           </el-button>
-          <el-dropdown v-if="summary?.isCustom" @command="onCaseCommand">
+          <el-dropdown v-if="manageable" @command="onCaseCommand">
             <el-button>
               更多
               <el-icon><ArrowDown /></el-icon>
@@ -326,26 +338,6 @@ function onCaseCommand(command: string): void {
             <span>{{ item.label }}</span>
           </button>
         </nav>
-
-        <div class="side-card meta-card">
-          <div class="side-row">
-            <span>分析引擎</span><b>{{ analysisStore.bundle?.meta.modelName ?? '—' }}</b>
-          </div>
-          <div class="side-row">
-            <span>模型配置</span
-            ><b>{{ modelStore.activeProvider.name }} · {{ modelStore.active.model }}</b>
-          </div>
-          <div class="side-row">
-            <span>Prompt</span><b>{{ analysisStore.bundle?.meta.promptVersion ?? '—' }}</b>
-          </div>
-          <div class="side-row">
-            <span>快照</span><b>{{ analysisStore.bundle?.risks.length ?? 0 }} 条</b>
-          </div>
-          <div v-if="!modelStore.configured" class="side-row">
-            <span>模型状态</span>
-            <RouterLink class="model-link" to="/settings/models">未配置，去设置 →</RouterLink>
-          </div>
-        </div>
       </aside>
 
       <section class="detail-main">
@@ -502,15 +494,6 @@ function onCaseCommand(command: string): void {
   color: var(--text-secondary);
   font-size: 12px;
   white-space: nowrap;
-}
-
-.meta-card {
-  font-size: 12px;
-}
-
-.model-link {
-  color: var(--brand-deep);
-  font-weight: 600;
 }
 
 .skeleton-title,

@@ -63,3 +63,6 @@ agentB/agentb/template_result.json
 agentB/agentb/read_*.py
 agentB/agentb/agentB/
 **/.strategy_llm_cache/
+
+# 本地前端交付包（大文件不入库）
+前端/*.zip

@@ -43,29 +43,31 @@ npm run dev
 - `npm run build` 会依次执行 `vue-tsc`、`vite build`、`check:secrets`、`check:no-gold`。
 - Playwright 使用系统 Edge（`channel: 'msedge'`），避免额外下载 Chromium。
 - 如果机器没有 Edge，可执行 `npx playwright install chromium`，并把 `playwright.config.ts` 的 `channel` 去掉。
-- E2E 覆盖：工作台 → 风险 → 证据 → 策略 → 复测 → 导出、模型设置连接测试、信息不足案例、新建/追加拜访、编辑/删除拜访、编辑/删除商机。
+- E2E 覆盖：商机列表 → 风险 → 证据 → 策略 → 复测 → 导出、模型设置连接测试、信息不足案例、新建/追加拜访、编辑/删除拜访、编辑/删除商机、对话创建商机。
 
 ## 页面
 
-| 路由                                      | 说明                                        |
-| ----------------------------------------- | ------------------------------------------- |
-| `/workbench`                              | 今日工作台，案例总览                        |
-| `/opportunities`                          | 我的商机列表                                |
-| `/cases/new`                              | 新建商机：手动录入或上传 FeatureRecord      |
-| `/opportunities/:caseId`                  | 详情入口，默认跳转五类风险                  |
-| `/opportunities/:caseId/risks`            | 五类风险（默认详情页）                      |
-| `/opportunities/:caseId/visits`           | 自定义商机：拜访管理（新增/编辑/删除）      |
-| `/opportunities/:caseId/visits/new`       | 自定义商机：追加一次拜访                    |
-| `/opportunities/:caseId/visits/:seq/edit` | 自定义商机：编辑指定一次拜访                |
-| `/opportunities/:caseId/evidence`         | 查看证据，定位 `seq` 原文                   |
-| `/opportunities/:caseId/strategy`         | A/B 策略对比                                |
-| `/opportunities/:caseId/scenario`         | 情境复测与 diff                             |
-| `/opportunities/:caseId/timeline`         | 跟进时间线                                  |
-| `/opportunities/:caseId/outcome`          | 结局预测与概率趋势                          |
-| `/opportunities/:caseId/trajectory`       | 五类风险轨迹热力图                          |
-| `/evals`                                  | 评测报告（导入 JSON）                       |
-| `/settings/models`                        | 模型设置：国内 Provider、连接测试、当前模型 |
-| `/visits`                                 | 拜访计划（静态演示）                        |
+| 路由                                      | 说明                                          |
+| ----------------------------------------- | --------------------------------------------- |
+| `/chat`                                   | 对话窗口（新建 / 选择会话）                   |
+| `/chat/:sessionId`                        | 指定会话的对话窗口                            |
+| `/workbench`                              | 已废弃，自动跳转 `/opportunities`             |
+| `/opportunities`                          | 我的商机列表（搜索 / 阶段筛选 / 新建）        |
+| `/cases/new`                              | 新建商机：手动录入或上传 FeatureRecord        |
+| `/opportunities/:caseId`                  | 详情入口，默认跳转五类风险                    |
+| `/opportunities/:caseId/risks`            | 五类风险（默认详情页）                        |
+| `/opportunities/:caseId/visits`           | 自定义商机：拜访管理（新增/编辑/删除）        |
+| `/opportunities/:caseId/visits/new`       | 自定义商机：追加一次拜访                      |
+| `/opportunities/:caseId/visits/:seq/edit` | 自定义商机：编辑指定一次拜访                  |
+| `/opportunities/:caseId/evidence`         | 查看证据，定位 `seq` 原文                     |
+| `/opportunities/:caseId/strategy`         | A/B 策略对比                                  |
+| `/opportunities/:caseId/scenario`         | 情境复测与 diff                               |
+| `/opportunities/:caseId/timeline`         | 跟进时间线                                    |
+| `/opportunities/:caseId/outcome`          | 结局预测与概率趋势                            |
+| `/opportunities/:caseId/trajectory`       | 五类风险轨迹热力图                            |
+| `/evals`                                  | 评测报告（导入 JSON）                         |
+| `/settings/models`                        | 模型设置：国内 Provider、连接测试、当前模型   |
+| `/visits`                                 | 拜访计划（新建 / 编辑 / 完成 / 删除，需后端） |
 
 详情页共享全局“截至第 N 次”控件，URL 通过 `?at=` 记录，`?risk=` 与 `?record=` 用于定位。
 
@@ -148,6 +150,29 @@ $env:CONTRACT_SMOKE='1'; npx playwright test tests/e2e/contract-smoke.spec.ts
 
 已知接口缺口：无全量快照批量接口（按 `seq` 逐个请求）、`/frames` 不返回原始 `new` 结构、`POST /api/cases` 返回 501、追加帧仅内存叠加。详见规划文档 §9.6。
 
+## 对话窗口与编排后端（M2）
+
+对话窗口默认走本地 Mock；打开后端开关后，一句话由编排后端解析、落库并调用 Agent A/B。
+
+```bash
+# 1) 启动编排后端（FastAPI，8788），详见 src/backend/README.md
+cd src/backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8788
+
+# 2) 前端开启后端模式（.env.local）
+VITE_USE_CHAT_BACKEND=true
+VITE_CHAT_BACKEND_TARGET=http://127.0.0.1:8788
+```
+
+- Vite 将 `/api/chat` 代理到 `VITE_CHAT_BACKEND_TARGET`，Key 仍只在后端。
+- 开发环境可用 `.env.development.local` 固定开启后端（本仓库已提供），避免每次手动加环境变量。
+- 后端模式：会话、消息、商机、拜访、快照存入 SQLite；商机 ID 为 `opp_YYYYMMDD_xxxx`。
+- 自由文本抽取：后端配置 DeepSeek（`CHAT_EXTRACTOR` / `CHAT_LLM_*`）后由模型解析；未配置 Key 时用规则兜底，低置信度或指向不明时先出澄清卡。
+- 本地模式（默认 `false`）：沿用 IndexedDB + 本地 Mock，不影响现有演示。
+- 卡片标记：抽取卡显示「后端抽取」；风险/结局卡显示「Agent A / Agent B」，Agent 不可用时显示「本地兜底」。
+- 对话商机（`opp_`）会合并进商机列表；详情页当前仍用前端本地分析生成展示，后端快照接口 `/api/chat/cases/:id/snapshots` 已就绪，待后续接入。
+- 对话内暂不支持修改/删除拜访，仍走详情页的拜访管理；附件输入为占位。
+
 ## Mock 说明
 
 - `src/mocks/features/` 是官方开放的 8 组 `features.jsonl`。
@@ -187,6 +212,7 @@ $env:CONTRACT_SMOKE='1'; npx playwright test tests/e2e/contract-smoke.spec.ts
 - 会话级 Key 只保存在 `sessionStorage`，关闭页面即清空；不写 `localStorage`。
 - Key 不会进入 URL、日志、导出文件或构建产物。
 - `VITE_USE_MOCK=true` 时连接测试为模拟结果，不会真实调用模型。
+- 开启对话后端（`VITE_USE_CHAT_BACKEND=true`）后，“测试连接”会经 8788 真实调用所选模型；失败会显示具体错误码（如 `MODEL_AUTH_FAILED`）。
 - 前端不直连模型厂商，真实调用由 Python 后端 ModelGateway 完成。
 
 ## 接入后端

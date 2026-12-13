@@ -1,4 +1,5 @@
 import type { FeatureRecord, OutcomePrediction, RiskSnapshot } from '@/types/domain'
+import type { PlanRecord } from '@/types/chat'
 import { ApiError, createApiClient } from './client'
 
 /** 数据库接口统一走 /db-api 前缀（Vite 代理到 8790 的数据服务）。 */
@@ -73,10 +74,7 @@ export const opportunityApi = {
   },
 
   async appendVisit(caseId: string, event: FeatureRecord): Promise<DbAnalysis> {
-    const { data } = await dbClient.post(
-      `/cases/${encodeURIComponent(caseId)}/visits`,
-      event,
-    )
+    const { data } = await dbClient.post(`/cases/${encodeURIComponent(caseId)}/visits`, event)
     return unwrap<DbAnalysis>(data)
   },
 
@@ -119,9 +117,7 @@ export const opportunityApi = {
   },
 
   async deleteVisit(caseId: string, seq: number): Promise<void> {
-    const { data } = await dbClient.delete(
-      `/cases/${encodeURIComponent(caseId)}/visits/${seq}`,
-    )
+    const { data } = await dbClient.delete(`/cases/${encodeURIComponent(caseId)}/visits/${seq}`)
     unwrap<{ case_id: string; deleted: boolean }>(data)
   },
 
@@ -149,5 +145,36 @@ export const opportunityApi = {
       last = await this.reanalysisStatus(caseId)
     }
     return last
+  },
+}
+
+/** 拜访计划：与商机/拜访一起存 PostgreSQL，由数据服务 8790 提供。 */
+export const planApi = {
+  async list(): Promise<PlanRecord[]> {
+    const { data } = await dbClient.get('/plans')
+    return unwrap<PlanRecord[]>(data)
+  },
+
+  async create(input: {
+    caseId: string
+    planDate: string
+    purpose: string
+    status: PlanRecord['status']
+  }): Promise<PlanRecord> {
+    const { data } = await dbClient.post('/plans', input)
+    return unwrap<PlanRecord>(data)
+  },
+
+  async update(
+    id: string,
+    patch: Partial<Pick<PlanRecord, 'planDate' | 'purpose' | 'status'>>,
+  ): Promise<PlanRecord> {
+    const { data } = await dbClient.patch(`/plans/${encodeURIComponent(id)}`, patch)
+    return unwrap<PlanRecord>(data)
+  },
+
+  async remove(id: string): Promise<void> {
+    const { data } = await dbClient.delete(`/plans/${encodeURIComponent(id)}`)
+    unwrap<{ id: string; deleted: boolean }>(data)
   },
 }

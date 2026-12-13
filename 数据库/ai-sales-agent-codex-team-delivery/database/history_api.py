@@ -24,6 +24,13 @@ from database.opportunity_storage import (
     update_opportunity,
 )
 from database.visit_edit import delete_visit, update_visit
+from database.plan_storage import (
+    create_plan,
+    delete_plan,
+    ensure_schema as ensure_plan_schema,
+    list_plans,
+    update_plan,
+)
 from database.visit_workflow import VisitAnalysisError, analyze_saved_visit, submit_visit
 
 
@@ -96,6 +103,21 @@ class HistoryHandler(BaseHTTPRequestHandler):
         path = request.path
         if path == "/api/opportunities":
             self.post_opportunity()
+            return
+        if path == "/api/plans":
+            try:
+                body = self.read_json_body()
+                with self.server.connect_database() as connection:
+                    ensure_plan_schema(connection)
+                    plan = create_plan(connection, body)
+            except ValueError as error:
+                self.send_error_json(HTTPStatus.BAD_REQUEST, "INVALID_PLAN", str(error))
+                return
+            except psycopg.Error:
+                self.log_error("Plan storage failed")
+                self.send_error_json(HTTPStatus.SERVICE_UNAVAILABLE, "DATABASE_ERROR", "暂时无法保存计划")
+                return
+            self.send_json(HTTPStatus.CREATED, {"ok": True, "data": plan})
             return
         reanalyze = re.fullmatch(r"/api/cases/([^/]+)/reanalyze", path)
         if reanalyze:
@@ -175,7 +197,8 @@ class HistoryHandler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         opportunity = re.fullmatch(r"/api/opportunities/([^/]+)", request.path)
         visit = re.fullmatch(r"/api/cases/([^/]+)/visits/([0-9]+)", request.path)
-        if opportunity is None and visit is None:
+        plan = re.fullmatch(r"/api/plans/([^/]+)", request.path)
+        if opportunity is None and visit is None and plan is None:
             self.send_error_json(HTTPStatus.NOT_FOUND, "NOT_FOUND", "接口不存在")
             return
         try:
@@ -183,6 +206,9 @@ class HistoryHandler(BaseHTTPRequestHandler):
             with self.server.connect_database() as connection:
                 if opportunity is not None:
                     result = update_opportunity(connection, unquote(opportunity.group(1)), body)
+                elif plan is not None:
+                    ensure_plan_schema(connection)
+                    result = update_plan(connection, unquote(plan.group(1)), body)
                 else:
                     result = update_visit(
                         connection, unquote(visit.group(1)), int(visit.group(2)), body,
@@ -203,13 +229,17 @@ class HistoryHandler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         opportunity = re.fullmatch(r"/api/opportunities/([^/]+)", request.path)
         visit = re.fullmatch(r"/api/cases/([^/]+)/visits/([0-9]+)", request.path)
-        if opportunity is None and visit is None:
+        plan = re.fullmatch(r"/api/plans/([^/]+)", request.path)
+        if opportunity is None and visit is None and plan is None:
             self.send_error_json(HTTPStatus.NOT_FOUND, "NOT_FOUND", "接口不存在")
             return
         try:
             with self.server.connect_database() as connection:
                 if opportunity is not None:
                     result = delete_opportunity(connection, unquote(opportunity.group(1)))
+                elif plan is not None:
+                    ensure_plan_schema(connection)
+                    result = delete_plan(connection, unquote(plan.group(1)))
                 else:
                     result = delete_visit(
                         connection, unquote(visit.group(1)), int(visit.group(2)),
@@ -240,6 +270,17 @@ class HistoryHandler(BaseHTTPRequestHandler):
                 self.send_error_json(HTTPStatus.SERVICE_UNAVAILABLE, "DATABASE_ERROR", "暂时无法查询商机")
                 return
             self.send_json(HTTPStatus.OK, {"ok": True, "data": opportunities})
+            return
+        if request.path == "/api/plans":
+            try:
+                with self.server.connect_database() as connection:
+                    ensure_plan_schema(connection)
+                    plans = list_plans(connection)
+            except psycopg.Error:
+                self.log_error("Plan list query failed")
+                self.send_error_json(HTTPStatus.SERVICE_UNAVAILABLE, "DATABASE_ERROR", "暂时无法查询计划")
+                return
+            self.send_json(HTTPStatus.OK, {"ok": True, "data": plans})
             return
         visits = re.fullmatch(r"/api/cases/([^/]+)/visits", request.path)
         if visits:

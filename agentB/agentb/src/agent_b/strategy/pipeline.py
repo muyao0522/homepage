@@ -312,7 +312,15 @@ def generate_strategies_checked(
                 bundle = chosen["bundle"]
                 validation = chosen["validation"]
                 claim_audit = chosen["claim_audit"]
-                llm_meta["used"] = True
+                # LLM 结果校验失败时退回已通过校验的模板，避免前端拿到空策略
+                if not validation.get("ok") and template_validation.get("ok"):
+                    bundle = template_bundle
+                    validation = template_validation
+                    llm_meta["fallback"] = True
+                    llm_meta["error"] = "llm_validation_failed"
+                    llm_meta["used"] = False
+                else:
+                    llm_meta["used"] = True
                 llm_meta["agreement"] = round(agreement, 4)
                 llm_meta["claim_audit"] = chosen["audit_summary"]
                 for key in ("model", "prompt_version", "cache_hit", "latency_ms", "usage"):
