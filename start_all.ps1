@@ -9,12 +9,24 @@ $pids = New-Object System.Collections.ArrayList
 $failed = $false
 
 function Test-Port([int]$Port) {
-    return [bool](Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
+    $line = (& netstat.exe -ano 2>$null | Select-String -Pattern (":{0}\s+.*LISTENING" -f $Port) | Select-Object -First 1)
+    return [bool]$line
 }
 
 function Wait-Port([int]$Port, [int]$Seconds = 45) {
     for ($i = 0; $i -lt $Seconds; $i++) {
         if (Test-Port $Port) { return $true }
+        Start-Sleep -Seconds 1
+    }
+    return $false
+}
+
+function Wait-Pg([int]$Seconds = 90) {
+    # 端口监听不等于数据库可连接；必须等 pg_isready 返回 0，避免服务抢先启动
+    $pgIsReady = Join-Path $root ".pgsql\bin\pg_isready.exe"
+    for ($i = 0; $i -lt $Seconds; $i++) {
+        & $pgIsReady -h 127.0.0.1 -p 5432 -q 2>$null
+        if ($LASTEXITCODE -eq 0) { return $true }
         Start-Sleep -Seconds 1
     }
     return $false
@@ -80,34 +92,40 @@ if (-not (Test-Port 5432)) {
 } else {
     Write-Host "[跳过] PostgreSQL 已在运行（端口 5432）" -ForegroundColor DarkGray
 }
+if (-not (Wait-Pg 90)) {
+    Write-Host "PostgreSQL 尚未就绪，请检查 .pgdata/server.log 或 数据库/start_pg.ps1" -ForegroundColor Red
+    Get-Content (Join-Path $logDir "postgres.err.log") -Tail 15 -ErrorAction SilentlyContinue
+    exit 1
+}
+Write-Host "[就绪] PostgreSQL 可以接受连接" -ForegroundColor DarkGray
 
 $pythonA = "C:\Users\Muyao\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"
 if (-not (Test-Path $pythonA)) { $pythonA = "python" }
-$pyB = Join-Path $root "agentB\agentb\.venv\Scripts\python.exe"
-$dbPy = Join-Path $root "数据库\.venv\Scripts\python.exe"
+$pyB = Join-Path $root "src\agentB\agentb\.venv\Scripts\python.exe"
+$dbPy = Join-Path $root "src\数据库\.venv\Scripts\python.exe"
 
 # ---------- 1) Agent A（风险，8787） ----------
 Start-ServiceProcess -Name "agent-a" -Port 8787 -Exe $pythonA `
     -Arguments @("-m", "app.api_server", "--port", "8787") `
-    -WorkDir (Join-Path $root "agentA") `
+    -WorkDir (Join-Path $root "src\agentA") `
     -Environment @{ "JUDGE_CONCURRENCY" = "12"; "JUDGE_MODE" = "llm"; "PYTHONIOENCODING" = "utf-8" }
 
 # ---------- 2) Agent B（结局/策略，8000） ----------
 Start-ServiceProcess -Name "agent-b" -Port 8000 -Exe $pyB `
     -Arguments @("-m", "uvicorn", "api.main:app", "--host", "127.0.0.1", "--port", "8000") `
-    -WorkDir (Join-Path $root "agentB\agentb") `
+    -WorkDir (Join-Path $root "src\agentB\agentb") `
     -Environment @{ "PYTHONIOENCODING" = "utf-8" }
 
 # ---------- 3) 对话编排（8788） ----------
 Start-ServiceProcess -Name "chat-backend" -Port 8788 -Exe $dbPy `
     -Arguments @("-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8788") `
-    -WorkDir (Join-Path $root "chat_backend") `
+    -WorkDir (Join-Path $root "src\chat_backend") `
     -Environment @{ "PGPASSWORD" = "postgres"; "PYTHONIOENCODING" = "utf-8" }
 
 # ---------- 4) 数据服务（8790） ----------
 Start-ServiceProcess -Name "history-api" -Port 8790 -Exe $dbPy `
     -Arguments @("local_dev.py", "serve", "--port", "8790", "--agent-a-url", "http://127.0.0.1:8787", "--outcome-mode", "rule") `
-    -WorkDir (Join-Path $root "数据库") `
+    -WorkDir (Join-Path $root "src\数据库") `
     -Environment @{ "PGPASSWORD" = "postgres"; "OUTCOME_MODE" = "rule"; "SKIP_AGENT_A_RESTORE" = "1"; "PYTHONIOENCODING" = "utf-8" }
 
 foreach ($port in 8787, 8000, 8788, 8790) {
@@ -122,7 +140,7 @@ $npmCli = "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js"
 $nodeExe = "C:\Program Files\nodejs\node.exe"
 Start-ServiceProcess -Name "frontend" -Port 5173 -Exe $nodeExe `
     -Arguments @("`"$npmCli`"", "run", "dev", "--", "--host", "127.0.0.1", "--port", "5173") `
-    -WorkDir (Join-Path $root "前端\ai-sales-agent-feat-frontend-web\src\frontend") `
+    -WorkDir (Join-Path $root "src\前端\ai-sales-agent-feat-frontend-web\src\frontend") `
     -Environment @{ "VITE_USE_MOCK" = "false"; "VITE_USE_CHAT_BACKEND" = "true" }
 if (-not (Wait-Port 5173 90)) {
     Write-Host "[警告] 前端 5173 仍未就绪，日志在 .run\logs" -ForegroundColor Yellow

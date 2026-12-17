@@ -4,8 +4,14 @@ $root = $PSScriptRoot
 $runDir = Join-Path $root ".run"
 $pidFile = Join-Path $runDir "pids.txt"
 
+function Get-PortOwner([int]$Port) {
+    $line = (& netstat.exe -ano 2>$null | Select-String -Pattern (":{0}\s+.*LISTENING" -f $Port) | Select-Object -First 1)
+    if ($line) { return [int](($line.Line -split "\s+")[-1]) }
+    return $null
+}
+
 function Test-Port([int]$Port) {
-    return [bool](Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
+    return [bool](Get-PortOwner $Port)
 }
 
 if (Test-Path -LiteralPath $pidFile) {
@@ -22,9 +28,8 @@ if (Test-Path -LiteralPath $pidFile) {
 }
 
 foreach ($port in 5173, 8787, 8788, 8790, 8000) {
-    $conn = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
-    if ($conn) {
-        $owner = $conn[0].OwningProcess
+    $owner = Get-PortOwner $port
+    if ($owner) {
         & taskkill /PID $owner /T /F 2>&1 | Out-Null
         Write-Host "已结束端口 $port 的进程 (PID $owner)"
     }
@@ -36,10 +41,10 @@ if (Test-Port 5432) {
     & $pgCtl -D (Join-Path $root ".pgdata") stop -m fast 2>&1 | Out-Null
     Start-Sleep -Seconds 3
     if (Test-Port 5432) {
-        $conn = Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue
-        if ($conn) {
-            & taskkill /PID $conn[0].OwningProcess /T /F 2>&1 | Out-Null
-            Write-Host "已强制结束 PostgreSQL (PID $($conn[0].OwningProcess))"
+        $owner = Get-PortOwner 5432
+        if ($owner) {
+            & taskkill /PID $owner /T /F 2>&1 | Out-Null
+            Write-Host "已强制结束 PostgreSQL (PID $owner)"
         }
     } else {
         Write-Host "PostgreSQL 已停止"

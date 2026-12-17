@@ -66,3 +66,20 @@ agentB/agentb/agentB/
 
 # 本地前端交付包（大文件不入库）
 前端/*.zip
+
+# ---- 重构后的 src/ 路径 ----
+# 保留 Agent A 的少量评测样例（与原 !agentA/runs 规则对应）
+!src/agentA/runs/
+!src/agentA/runs/**
+src/前端/**/node_modules/
+src/前端/**/dist/
+src/前端/*.zip
+src/数据库/ai-sales-agent-codex-team-delivery/data/
+src/agentB/**/.llm_outcome_cache*.json
+src/agentB/agentb/llm_body.json
+src/agentB/agentb/llm_result*.json
+src/agentB/agentb/fallback_result.json
+src/agentB/agentb/template_result.json
+
+# 演示视频与剪辑素材（大文件，不入库）
+剪辑素材/

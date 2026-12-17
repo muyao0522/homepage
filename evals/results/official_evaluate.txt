@@ -1,0 +1,16 @@
+﻿=== 官方 evaluate.py 输出（预测风险 + 预测结局）===
+
+== Risk-only ==
+budget           P=1.000 R=1.000 F1=1.000 tp=60 fp=0 fn=0
+decision_chain   P=0.962 R=1.000 F1=0.980 tp=300 fp=12 fn=0
+competition      P=0.821 R=1.000 F1=0.902 tp=197 fp=43 fn=0
+timeline         P=1.000 R=1.000 F1=1.000 tp=53 fp=0 fn=0
+relationship     P=1.000 R=1.000 F1=1.000 tp=18 fp=0 fn=0
+
+== Outcome (provided file) ==
+n=354 acc=0.729 macroF1=0.716
+truth Counter({'丢单': 121, '赢单': 75, '延期': 57, '暂停': 54, '停滞': 47}) pred Counter({'赢单': 147, '丢单': 115, '延期': 45, '暂停': 29, '停滞': 18})
+
+
+End-to-end 官方口径: acc=0.729 macroF1=0.716 n=354
+Outcome-only（金标风险）: acc=0.607 macroF1=0.564 n=354 skipped=0
