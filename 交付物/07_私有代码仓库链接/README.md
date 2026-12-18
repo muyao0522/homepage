@@ -1,42 +1,42 @@
 # 07 私有代码仓库链接
 
-> 状态：链接与提交已知；请确认仓库私有可见和最终提交号。要求见老师文档 8.3。
+> 已提供私有仓库地址；提交号以 GitHub 页面最新记录为准。
 
 ## 仓库信息
 
 | 项目 | 内容 |
 |---|---|
-| 主仓库 | <https://github.com/wtyjsj/ai-sales-agent> |
-| 分支 | `main`、`Final-agent` |
-| 当前提交（基础） | `582c174` |
+| 私有代码仓库 | <https://github.com/wtyjsj/ai-sales-agent> |
+| 默认分支 | `main` |
+| 同步分支 | `Final-agent` |
 | 镜像仓库 | <https://github.com/muyao0522/homepage/tree/final-project> |
-| 提交历史 | 完整 Git 历史（含全链路提交、一键启动、目录规范等） |
+| 提交历史 | 完整 Git 历史，含全链路实现、指标优化、目录整理、一键启动、交付物整理等提交 |
 | 启动说明 | `README.md`、`交付物/02_完整源代码与启动说明/README.md` |
-| 流程配置导出件 | Agent A/B 的 Prompt、路由、阈值、策略模板、schema（见 `交付物/02_.../README.md` 的“配置导出/流程配置件”） |
+| 流程配置导出件 | Agent A/B 的路由、Prompt、阈值、策略模板、schema（见 02 文档“配置导出/流程配置件”） |
 | 评测脚本 | `evals/` |
 | 评测结果 | `evals/results/` |
-| 文档 | `docs/` |
+| 技术文档 | `docs/项目技术文档.md` / `.docx` |
+| 交付物索引 | `交付物/00_交付物清单.md` |
 
-## 待确认
+## 已满足的检查项
 
-1. **私有可见**：老师要求“私有可见的 Git 仓库地址”；请确认 `wtyjsj/ai-sales-agent` 在 GitHub 是 Private（本机匿名访问 GitHub API 得到 404，不能据此下定论，需你在网页确认）；
-2. **最终提交**：本交付物目录提交后，提交号会变化；请用最终 `git log -1` 或 `git rev-parse HEAD` 的提交号替换上表；
-3. **8.3 要求**：请把老师文档 8.3 的原文发我，我逐条核对是否还有缺项（例如流程配置导出件的具体格式）；
-4. **权限**：确认老师/助教账号有仓库读取权限。
+- 仓库地址：<https://github.com/wtyjsj/ai-sales-agent>（用户明确为私有仓库）；
+- 完整提交历史：非单个压缩包，包含 `582c174`、`c4cb535` 等提交；
+- 启动说明：根目录 README + 02 文档 + 一键启动脚本；
+- 流程配置：Agent A/B 的配置、Prompt、模板和 schema 已在代码与文档中；
+- 评测脚本与结果：`evals/`、`evals/results/`；
+- 技术文档、数据字典、评测报告、团队贡献说明均已入库。
 
-## 当前已满足
+## 提交前最后确认
 
-- 完整提交历史（非只有单个打包文件）；
-- 启动说明（README + 02 文档 + 一键脚本）；
-- Agent 配置/流程文件（代码内的路由、Prompt、模板、schema）；
-- 评测脚本与 354 帧结果；
-- 技术文档、评测报告、数据字典、贡献说明。
+1. 登录 GitHub，确认 `wtyjsj/ai-sales-agent` 的 Visibility 是 **Private**；
+2. 确认老师/助教的 GitHub 账号有读取权限；
+3. 如需填写最终提交号，执行：
 
-## 提交前操作
+   ```powershell
+   cd C:\Users\Muyao\Desktop\sale_agent
+   git log -1 --format="%H %s"
+   ```
 
-```powershell
-cd C:\Users\Muyao\Desktop\sale_agent
-git log -1 --format="%H %s"
-```
-
-把结果中的提交号填入本页，并确认 GitHub 仓库 Visibility 为 Private。 
+   把结果填入最终表格；本页不固定提交号，避免文档本身提交后产生不一致；
+4. 如果老师文档 8.3 对“流程配置导出件”有固定文件格式要求，请把原文发我，我再补一份导出物。
