@@ -1,0 +1,157 @@
+{
+  "schema_version": "risk_sheet_v1",
+  "case_id": "case_02",
+  "rule_version": "risk_judge_v1",
+  "updated_seq": 57,
+  "generated_at": "2026-11-27T14:55:19",
+  "items": {
+    "budget": {
+      "risk_type": "budget",
+      "label": "预算",
+      "status": "present",
+      "level": "medium",
+      "onset_seq": 19,
+      "evidence": [
+        {
+          "seq": 19,
+          "field": "requirements.change_impact",
+          "quote": "确认变更影响范围与非需求排除项"
+        }
+      ],
+      "basis": "seq19 起该项风险成立：确认变更影响范围与非需求排除项",
+      "gaps": [
+        "预算额度",
+        "审批层级",
+        "上会/批复时间"
+      ],
+      "history": [
+        {
+          "seq": 1,
+          "status": "uncertain",
+          "level": "medium"
+        },
+        {
+          "seq": 19,
+          "status": "present",
+          "level": "medium"
+        }
+      ],
+      "resolved": null
+    },
+    "decision_chain": {
+      "risk_type": "decision_chain",
+      "label": "决策链",
+      "status": "present",
+      "level": "medium",
+      "onset_seq": 10,
+      "evidence": [
+        {
+          "seq": 10,
+          "field": "stakeholders",
+          "quote": "他说他支持这个方向，但强调别搞成 IT 自嗨，要让研发人员真用起来。"
+        }
+      ],
+      "basis": "seq10 起该项风险成立：他说他支持这个方向，但强调别搞成 IT 自嗨，要让研发人员真用起来。",
+      "gaps": [
+        "最终决策人",
+        "评审节点",
+        "采购/法务参与情况"
+      ],
+      "history": [
+        {
+          "seq": 1,
+          "status": "uncertain",
+          "level": "medium"
+        },
+        {
+          "seq": 10,
+          "status": "present",
+          "level": "medium"
+        }
+      ],
+      "resolved": null
+    },
+    "competition": {
+      "risk_type": "competition",
+      "label": "竞争",
+      "status": "present",
+      "level": "medium",
+      "onset_seq": 32,
+      "evidence": [
+        {
+          "seq": 32,
+          "field": "competition.assessment",
+          "quote": "对比竞品方案并预判竞争风险"
+        }
+      ],
+      "basis": "seq32 起该项风险成立：对比竞品方案并预判竞争风险",
+      "gaps": [
+        "竞品名称与进展",
+        "客户选型标准"
+      ],
+      "history": [
+        {
+          "seq": 1,
+          "status": "absent",
+          "level": "low"
+        },
+        {
+          "seq": 32,
+          "status": "present",
+          "level": "medium"
+        }
+      ],
+      "resolved": null
+    },
+    "timeline": {
+      "risk_type": "timeline",
+      "label": "时间进度",
+      "status": "present",
+      "level": "medium",
+      "onset_seq": 5,
+      "evidence": [
+        {
+          "seq": 5,
+          "field": "priority",
+          "quote": "优先级他说设计检索第一、变更分析第二、文档问答第三，让我按这个顺序排方案。"
+        }
+      ],
+      "basis": "seq5 起该项风险成立：优先级他说设计检索第一、变更分析第二、文档问答第三，让我按这个顺序排方案。",
+      "gaps": [
+        "目标节点",
+        "关键前置条件"
+      ],
+      "history": [
+        {
+          "seq": 1,
+          "status": "absent",
+          "level": "low"
+        },
+        {
+          "seq": 5,
+          "status": "present",
+          "level": "medium"
+        }
+      ],
+      "resolved": null
+    },
+    "relationship": {
+      "risk_type": "relationship",
+      "label": "客户关系",
+      "status": "absent",
+      "level": "low",
+      "onset_seq": null,
+      "evidence": [],
+      "basis": "未检出，按当前口径判为 absent",
+      "gaps": [],
+      "history": [
+        {
+          "seq": 1,
+          "status": "absent",
+          "level": "low"
+        }
+      ],
+      "resolved": null
+    }
+  }
+}

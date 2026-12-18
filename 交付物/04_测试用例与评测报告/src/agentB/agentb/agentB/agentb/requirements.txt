@@ -1,0 +1,8 @@
+# Core T3/T4 strategy implementation uses only the Python standard library.
+# The optional LLM layer also uses urllib from the standard library.
+# Outcome prediction validates its input/output with jsonschema.
+jsonschema>=4.18,<5
+
+# HTTP API
+fastapi>=0.115,<1
+uvicorn>=0.30,<1

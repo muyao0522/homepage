@@ -1,0 +1,49 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 9,
+      "confidence": "high",
+      "reason": "预算来源与审批层级已明确，但仅停留在专项意向和审批路径，无额度、无上会/批复时间，口头预算风险成立",
+      "evidence": {
+        "seq": 9,
+        "field": "budget.approval"
+      }
+    },
+    "decision_chain": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "新负责人要求重新评估需求且会议多次取消，决策流程出现加道与决策人回避，决策链风险成立",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "竞品已进入评估对比动作（数据中台方案、AI应用厂商演示），竞争风险成立",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 32,
+      "confidence": "medium",
+      "reason": "新负责人要求重新评估需求且会议多次取消，原定9月预算评审前出验证结果的里程碑面临后移，时间进度风险成立",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "relationship": {
+      "onset_seq": 42,
+      "confidence": "high",
+      "reason": "试运行无人跟进、数据无人确认，关键人推进明显放缓，客户关系风险成立",
+      "evidence": {
+        "seq": 42,
+        "field": "verification.roi_actual"
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 49,
+      "confidence": "high",
+      "reason": "预算状态出现冻结的明确不利事实",
+      "evidence": {
+        "seq": 49,
+        "field": "budget.status"
+      }
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人表态支持但强调别搞成IT自嗨，无拍板证据",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "正式对比竞品方案并预判竞争风险",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 5,
+      "confidence": "high",
+      "reason": "客户给出交付优先级先后顺序",
+      "evidence": {
+        "seq": 5,
+        "field": "priority"
+      }
+    },
+    "relationship": {
+      "onset_seq": 5,
+      "confidence": "high",
+      "reason": "客户回复变慢、会议两次改期",
+      "evidence": {
+        "seq": 5,
+        "field": "contact.response"
+      }
+    }
+  }
+}

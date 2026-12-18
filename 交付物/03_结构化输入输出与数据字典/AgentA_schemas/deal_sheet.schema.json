@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "deal_sheet.schema.json",
+  "title": "DealSheet — 商单（按版本累积，不覆盖）",
+  "description": "每个案例一张。9 个固定项，每项按发生顺序累积版本；历史版本只读，最新版本 active。",
+  "type": "object",
+  "required": ["schema_version", "case_id", "created_at", "updated_at", "source", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "deal_sheet_v1" },
+    "case_id": { "type": "string" },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "source": {
+      "type": "object",
+      "required": ["frames", "last_seq"],
+      "properties": {
+        "frames": { "type": "integer" },
+        "last_seq": { "type": "integer" }
+      }
+    },
+    "items": {
+      "type": "object",
+      "required": ["requirements", "solution", "budget", "decision", "competition", "timeline", "relationship", "technical", "commercial"],
+      "properties": {
+        "requirements": { "$ref": "#/definitions/item" },
+        "solution": { "$ref": "#/definitions/item" },
+        "budget": { "$ref": "#/definitions/item" },
+        "decision": { "$ref": "#/definitions/item" },
+        "competition": { "$ref": "#/definitions/item" },
+        "timeline": { "$ref": "#/definitions/item" },
+        "relationship": { "$ref": "#/definitions/item" },
+        "technical": { "$ref": "#/definitions/item" },
+        "commercial": { "$ref": "#/definitions/item" }
+      }
+    }
+  },
+  "definitions": {
+    "item": {
+      "type": "object",
+      "required": ["key", "label", "prefixes", "first_seq", "last_seq", "current_version", "versions"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "type": "string" },
+        "label": { "type": "string" },
+        "prefixes": { "type": "array", "items": { "type": "string" } },
+        "first_seq": { "type": ["integer", "null"] },
+        "last_seq": { "type": ["integer", "null"] },
+        "current_version": { "type": "integer" },
+        "versions": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/version" }
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "required": ["version", "version_id", "seq", "date", "field", "label", "value", "value_text", "quote", "change", "prev_version", "superseded_by"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "integer" },
+        "version_id": { "type": "string" },
+        "seq": { "type": "integer" },
+        "date": { "type": "string" },
+        "field": { "type": "string" },
+        "label": { "type": "string" },
+        "value": {},
+        "value_text": { "type": "string" },
+        "quote": { "type": "string" },
+        "change": { "type": "string", "enum": ["added", "updated", "confirmed"] },
+        "prev_version": { "type": ["integer", "null"] },
+        "superseded_by": { "type": ["integer", "null"] }
+      }
+    }
+  }
+}

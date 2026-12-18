@@ -1,0 +1,70 @@
+{
+  "case_id": "case_02",
+  "seq": 28,
+  "context": {
+    "stage": "价值验证",
+    "cadence": { "days_since_last_change": 2, "days_since_first": 45, "changes_count": 1 }
+  },
+  "risks": {
+    "budget": {
+      "risk_type": "budget",
+      "status": "present",
+      "level": "high",
+      "level_reason": "进入报价与成本对比阶段，预算额度、审批层级、批复时间均未确认，可能影响立项",
+      "onset_seq": 28,
+      "lifecycle": "出现",
+      "claim": "客户要求价格区间与成本对比，但预算额度与审批口径尚未确认",
+      "evidence": [
+        { "seq": 28, "field": "budget.quote_range", "quote": "给出初步价格区间与成本对比分析" }
+      ],
+      "gaps": ["预算额度", "审批层级", "上会/批复时间"],
+      "confidence": 0.7,
+      "updated_seq": 28,
+      "extra": { "approval_stage": "已立项" }
+    },
+    "decision_chain": {
+      "risk_type": "decision_chain",
+      "status": "absent",
+      "level": "low",
+      "level_reason": "决策链信息完整，未见不利迹象",
+      "onset_seq": null,
+      "lifecycle": "无",
+      "claim": "未发现决策链风险",
+      "evidence": [],
+      "gaps": []
+    },
+    "competition": {
+      "risk_type": "competition",
+      "status": "absent",
+      "level": "low",
+      "level_reason": "未提及竞品介入",
+      "onset_seq": null,
+      "lifecycle": "无",
+      "claim": "未发现竞争风险",
+      "evidence": [],
+      "gaps": []
+    },
+    "timeline": {
+      "risk_type": "timeline",
+      "status": "absent",
+      "level": "low",
+      "level_reason": "节点未出现调整",
+      "onset_seq": null,
+      "lifecycle": "无",
+      "claim": "未发现时间进度风险",
+      "evidence": [],
+      "gaps": []
+    },
+    "relationship": {
+      "risk_type": "relationship",
+      "status": "absent",
+      "level": "low",
+      "level_reason": "关键人在岗且正常推进",
+      "onset_seq": null,
+      "lifecycle": "无",
+      "claim": "未发现客户关系风险",
+      "evidence": [],
+      "gaps": []
+    }
+  }
+}

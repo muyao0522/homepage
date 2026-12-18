@@ -1,0 +1,46 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程只有'了解预算规模''确认预算来源与审批层级'等待办议题，以及口头描述的审批路径，未见预算被冻结、被砍或跨年重新立项等已发生事实",
+      "evidence": null
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人仅口头表态支持、强调别搞成IT自嗨，无拍板证据，支持≠已定，决策链风险成立",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "客户侧出现新负责人要求重新评估需求、会议多次取消，且竞品方案已进入对比评估动作",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "新负责人要求重新评估需求、会议连续取消，里程碑与推进节奏出现后移",
+      "evidence": {
+        "seq": 32,
+        "field": "exec_focus"
+      }
+    },
+    "relationship": {
+      "onset_seq": 32,
+      "confidence": "medium",
+      "reason": "出现新负责人介入、会议多次取消，关键推进节奏与响应明显变化",
+      "evidence": {
+        "seq": 32,
+        "field": "exec_focus"
+      }
+    }
+  }
+}

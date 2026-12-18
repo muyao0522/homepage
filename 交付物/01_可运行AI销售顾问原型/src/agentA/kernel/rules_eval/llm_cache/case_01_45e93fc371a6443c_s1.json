@@ -1,0 +1,37 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程仅有'了解预算规模''确认预算来源'等待办议题，以及后续评审通过、金额预留等正向事实，未见预算冻结/被砍/跨年重立项等已发生事实",
+      "evidence": null
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人仅口头表态支持、强调别搞成IT自嗨，无拍板证据，支持≠已定，决策链风险成立",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "仅有'了解竞品介入情况''对比竞品方案'等议题与竞品演示效果差的描述，未见竞品已进场试用/比选/POC或客户内部自研路线成立的事实",
+      "evidence": null
+    },
+    "timeline": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "里程碑、周期均为确认性议题，规范库暂缓明确影响可控、里程碑不动，未见范围变大或里程碑后移等事实",
+      "evidence": null
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "关键人持续推动（高总认可、牵头商务、签约推进），未见调岗换人或响应变慢等事实",
+      "evidence": null
+    }
+  }
+}

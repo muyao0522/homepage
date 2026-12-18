@@ -1,0 +1,43 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程只有预算来源、审批层级、报价区间、ROI 口径与预留安排，未见跨年重新立项、预算冻结或被砍等明确不利事实",
+      "evidence": null
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人表态支持但强调别搞成 IT 自嗨，属支持但无拍板证据",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "正式对比竞品方案并预判竞争风险，竞争风险事实成立",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 5,
+      "confidence": "high",
+      "reason": "客户对交付内容给出明确优先级顺序（设计检索第一、变更分析第二、文档问答第三）",
+      "evidence": {
+        "seq": 5,
+        "field": "priority"
+      }
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "关键人角色稳定推进，未见调岗换人、口头支持不落地或响应明显变慢",
+      "evidence": null
+    }
+  }
+}

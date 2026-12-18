@@ -1,0 +1,46 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 9,
+      "confidence": "high",
+      "reason": "预算来源与审批层级已明确，但仅停留在专项意向和审批路径，无额度、无上会/批复时间",
+      "evidence": {
+        "seq": 9,
+        "field": "budget.approval"
+      }
+    },
+    "decision_chain": {
+      "onset_seq": 26,
+      "confidence": "high",
+      "reason": "法务、采购、评审会均未排期，决策流程尚未启动",
+      "evidence": {
+        "seq": 26,
+        "field": "decision.review_status"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "客户已对比数据中台方案与AI应用厂商方案，竞品进入评估动作",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 36,
+      "confidence": "medium",
+      "reason": "需求优先级调整导致文档问答提前，范围虽不变但交付顺序变化，进度条件需重新排布",
+      "evidence": {
+        "seq": 36,
+        "field": "priority"
+      }
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程关键人持续推动，无调岗、换人或响应变慢的明确事实",
+      "evidence": null
+    }
+  }
+}

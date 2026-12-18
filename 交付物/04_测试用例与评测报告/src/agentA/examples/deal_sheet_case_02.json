@@ -1,0 +1,1398 @@
+{
+  "schema_version": "deal_sheet_v1",
+  "case_id": "case_02",
+  "created_at": "2026-11-27T14:55:19",
+  "updated_at": "2026-11-27T14:55:19",
+  "source": {
+    "frames": 57,
+    "last_seq": 57
+  },
+  "items": {
+    "requirements": {
+      "key": "requirements",
+      "label": "需求与范围",
+      "prefixes": [
+        "requirements",
+        "exclusions",
+        "priority",
+        "applications"
+      ],
+      "first_seq": 1,
+      "last_seq": 36,
+      "current_version": 14,
+      "versions": [
+        {
+          "version": 1,
+          "version_id": "case_02/requirements/1",
+          "seq": 1,
+          "date": "2026-06-05",
+          "field": "requirements.pain",
+          "label": "需求痛点",
+          "value": "AI 答编造物料信息，研发要求接真实数据源",
+          "value_text": "AI 答编造物料信息，研发要求接真实数据源",
+          "quote": "叶工说他们用 AI 辅助研发的呼声很高，但研发数据都锁在 PLM 和仿真系统里，AI 助手拿不到真实数据，只能答常识，设计师普遍觉得\"不如自己查\"。",
+          "change": "added",
+          "prev_version": null,
+          "superseded_by": 2
+        },
+        {
+          "version": 2,
+          "version_id": "case_02/requirements/2",
+          "seq": 1,
+          "date": "2026-06-05",
+          "field": "requirements.sponsor",
+          "label": "发起主体",
+          "value": "研发数字化专项（信息技术部牵头意向）",
+          "value_text": "研发数字化专项（信息技术部牵头意向）",
+          "quote": "核实研发数据使用痛点与需求触发背景，判断商机真实性",
+          "change": "added",
+          "prev_version": 1,
+          "superseded_by": 3
+        },
+        {
+          "version": 3,
+          "version_id": "case_02/requirements/3",
+          "seq": 2,
+          "date": "2026-06-08",
+          "field": "requirements.impact",
+          "label": "业务影响",
+          "value": "新项目导入慢、设计复用率低、变更影响分析靠人工串",
+          "value_text": "新项目导入慢、设计复用率低、变更影响分析靠人工串",
+          "quote": "影响最大的是新项目导入：新人上手慢、设计复用率低，工程变更影响分析全靠人工串，一出错就返工。",
+          "change": "added",
+          "prev_version": 2,
+          "superseded_by": 4
+        },
+        {
+          "version": 4,
+          "version_id": "case_02/requirements/4",
+          "seq": 3,
+          "date": "2026-06-10",
+          "field": "requirements.sponsor",
+          "label": "发起主体",
+          "value": "信息技术部牵头、中央研究院业务支撑、集团管理层列为重点",
+          "value_text": "信息技术部牵头、中央研究院业务支撑、集团管理层列为重点",
+          "quote": "徐总说这个需求是研发数字化专项里提出来的，牵头是他们信息技术部，中央研究院做业务侧支撑，集团管理层今年把\"AI＋研发数据\"列为重点方向之一。",
+          "change": "updated",
+          "prev_version": 3,
+          "superseded_by": 5
+        },
+        {
+          "version": 5,
+          "version_id": "case_02/requirements/5",
+          "seq": 4,
+          "date": "2026-06-12",
+          "field": "requirements.sources",
+          "label": "数据源范围",
+          "value": [
+            "PLM物料/BOM",
+            "工程变更记录",
+            "仿真与测试报告",
+            "标准规范库"
+          ],
+          "value_text": "PLM物料/BOM；工程变更记录；仿真与测试报告；标准规范库",
+          "quote": "陈默说他们初步想的覆盖范围是研发域的核心数据：PLM 的物料和 BOM、工程变更记录、仿真和测试报告、标准规范库，先不碰设计图纸的原始文件，那个权限太敏感。",
+          "change": "added",
+          "prev_version": 4,
+          "superseded_by": 6
+        },
+        {
+          "version": 6,
+          "version_id": "case_02/requirements/6",
+          "seq": 5,
+          "date": "2026-06-16",
+          "field": "applications",
+          "label": "应用场景",
+          "value": [
+            "设计辅助",
+            "文档问答",
+            "代码辅助"
+          ],
+          "value_text": "设计辅助；文档问答；代码辅助",
+          "quote": "叶工说他们优先要解决的场景是设计辅助：设计师问\"某物料有没有替代料\"\"这个变更影响哪些部件\"，AI 要能直接答。",
+          "change": "added",
+          "prev_version": 5,
+          "superseded_by": 7
+        },
+        {
+          "version": 7,
+          "version_id": "case_02/requirements/7",
+          "seq": 5,
+          "date": "2026-06-16",
+          "field": "exclusions",
+          "label": "非需求排除项",
+          "value": [
+            "跨工厂实时查询",
+            "设计图纸直接给模型",
+            "标准规范库（暂缓，明年系统上线）",
+            "设计图纸AI分析",
+            "跨工厂数据",
+            "移动端",
+            "外部模型厂商对接"
+          ],
+          "value_text": "跨工厂实时查询；设计图纸直接给模型；标准规范库（暂缓，明年系统上线）；设计图纸AI分析；跨工厂数据；移动端；外部模型厂商对接",
+          "quote": "一期明确不做的是：跨工厂的实时数据查询（网络和权限还没拉通），以及把图纸直接给模型看（保密要求高）。",
+          "change": "added",
+          "prev_version": 6,
+          "superseded_by": 8
+        },
+        {
+          "version": 8,
+          "version_id": "case_02/requirements/8",
+          "seq": 5,
+          "date": "2026-06-16",
+          "field": "priority",
+          "label": "需求优先级",
+          "value": [
+            "设计检索",
+            "变更分析",
+            "文档问答"
+          ],
+          "value_text": "设计检索；变更分析；文档问答",
+          "quote": "优先级他说设计检索第一、变更分析第二、文档问答第三，让我按这个顺序排方案。",
+          "change": "added",
+          "prev_version": 7,
+          "superseded_by": 9
+        },
+        {
+          "version": 9,
+          "version_id": "case_02/requirements/9",
+          "seq": 18,
+          "date": "2026-07-28",
+          "field": "exclusions",
+          "label": "非需求排除项",
+          "value": [
+            "标准规范库（暂缓，明年系统上线）"
+          ],
+          "value_text": "标准规范库（暂缓，明年系统上线）",
+          "quote": "徐总把前期约定的范围又核了一遍：一期只做研发域四个数据源、不做图纸、不做跨工厂实时查询，这些没有变化。",
+          "change": "updated",
+          "prev_version": 8,
+          "superseded_by": 10
+        },
+        {
+          "version": 10,
+          "version_id": "case_02/requirements/10",
+          "seq": 18,
+          "date": "2026-07-28",
+          "field": "requirements.baseline",
+          "label": "需求基线",
+          "value": "V2.1：一期四个数据源，不做图纸、不做跨工厂实时查询",
+          "value_text": "V2.1：一期四个数据源，不做图纸、不做跨工厂实时查询",
+          "quote": "需求基线复盘对齐并记录需求变更",
+          "change": "added",
+          "prev_version": 9,
+          "superseded_by": 11
+        },
+        {
+          "version": 11,
+          "version_id": "case_02/requirements/11",
+          "seq": 19,
+          "date": "2026-07-30",
+          "field": "exclusions",
+          "label": "非需求排除项",
+          "value": [
+            "设计图纸AI分析",
+            "跨工厂数据",
+            "移动端",
+            "外部模型厂商对接"
+          ],
+          "value_text": "设计图纸AI分析；跨工厂数据；移动端；外部模型厂商对接",
+          "quote": "卢工说规范库暂缓这事影响不大，一期交付物和里程碑都不用动，就接口清单里少一项，风险可控。",
+          "change": "updated",
+          "prev_version": 10,
+          "superseded_by": 12
+        },
+        {
+          "version": 12,
+          "version_id": "case_02/requirements/12",
+          "seq": 19,
+          "date": "2026-07-30",
+          "field": "requirements.change_impact",
+          "label": "变更影响",
+          "value": "规范库暂缓影响可控：里程碑不动，接口清单少一项",
+          "value_text": "规范库暂缓影响可控：里程碑不动，接口清单少一项",
+          "quote": "确认变更影响范围与非需求排除项",
+          "change": "added",
+          "prev_version": 11,
+          "superseded_by": 13
+        },
+        {
+          "version": 13,
+          "version_id": "case_02/requirements/13",
+          "seq": 36,
+          "date": "2026-08-31",
+          "field": "priority",
+          "label": "需求优先级",
+          "value": [
+            "变更分析",
+            "文档问答",
+            "设计检索"
+          ],
+          "value_text": "变更分析；文档问答；设计检索",
+          "quote": "叶工说他们内部把优先级微调了：原来第三的文档问答提前到第二，因为最近工程师在文档里查标准查得频繁，反响大；变更分析保持在第一不变。",
+          "change": "updated",
+          "prev_version": 12,
+          "superseded_by": 14
+        },
+        {
+          "version": 14,
+          "version_id": "case_02/requirements/14",
+          "seq": 36,
+          "date": "2026-08-31",
+          "field": "requirements.change_log",
+          "label": "需求变更记录",
+          "value": "优先级调整：文档问答升到第二，范围不变",
+          "value_text": "优先级调整：文档问答升到第二，范围不变",
+          "quote": "记录需求优先级调整并确认双方共识",
+          "change": "added",
+          "prev_version": 13,
+          "superseded_by": null
+        }
+      ]
+    },
+    "solution": {
+      "key": "solution",
+      "label": "方案与价值",
+      "prefixes": [
+        "solution",
+        "functions",
+        "success_metrics"
+      ],
+      "first_seq": 4,
+      "last_seq": 35,
+      "current_version": 11,
+      "versions": [
+        {
+          "version": 1,
+          "version_id": "case_02/solution/1",
+          "seq": 4,
+          "date": "2026-06-12",
+          "field": "functions",
+          "label": "核心功能",
+          "value": [
+            "AI检索问答",
+            "结构化查询",
+            "变更影响分析",
+            "权限与审计"
+          ],
+          "value_text": "AI检索问答；结构化查询；变更影响分析；权限与审计",
+          "quote": "功能上他列了四块：给 AI 的检索与问答接口、结构化查询、变更影响分析、权限与审计。",
+          "change": "added",
+          "prev_version": null,
+          "superseded_by": 2
+        },
+        {
+          "version": 2,
+          "version_id": "case_02/solution/2",
+          "seq": 6,
+          "date": "2026-06-19",
+          "field": "success_metrics",
+          "label": "业务成功指标",
+          "value": [
+            "新项目导入时间缩短",
+            "设计复用率提升",
+            "变更遗漏次数下降"
+          ],
+          "value_text": "新项目导入时间缩短；设计复用率提升；变更遗漏次数下降",
+          "quote": "业务侧的效果指标他们想的是：新项目导入时间缩短、设计复用率提升、变更遗漏次数下降。",
+          "change": "added",
+          "prev_version": 1,
+          "superseded_by": 3
+        },
+        {
+          "version": 3,
+          "version_id": "case_02/solution/3",
+          "seq": 20,
+          "date": "2026-07-31",
+          "field": "solution.value",
+          "label": "方案业务价值",
+          "value": "变更影响分析价值最大（现状靠 Excel 手工维护）",
+          "value_text": "变更影响分析价值最大（现状靠 Excel 手工维护）",
+          "quote": "复盘需求基线并说明方案核心业务价值",
+          "change": "added",
+          "prev_version": 2,
+          "superseded_by": 4
+        },
+        {
+          "version": 4,
+          "version_id": "case_02/solution/4",
+          "seq": 21,
+          "date": "2026-08-01",
+          "field": "solution.architecture",
+          "label": "总体架构",
+          "value": "三层：数据源适配 / MCP 服务网关 / 应用接入；网关统一鉴权审计",
+          "value_text": "三层：数据源适配 / MCP 服务网关 / 应用接入；网关统一鉴权审计",
+          "quote": "介绍整体架构设计与核心功能模块",
+          "change": "added",
+          "prev_version": 3,
+          "superseded_by": 5
+        },
+        {
+          "version": 5,
+          "version_id": "case_02/solution/5",
+          "seq": 21,
+          "date": "2026-08-01",
+          "field": "functions",
+          "label": "核心功能",
+          "value": [
+            "检索工具",
+            "结构化查询",
+            "变更影响分析",
+            "权限审计"
+          ],
+          "value_text": "检索工具；结构化查询；变更影响分析；权限审计",
+          "quote": "功能上他确认了四块：检索工具、结构化查询、变更影响分析、权限审计，说跟他们的需求对得上。",
+          "change": "updated",
+          "prev_version": 4,
+          "superseded_by": 6
+        },
+        {
+          "version": 6,
+          "version_id": "case_02/solution/6",
+          "seq": 22,
+          "date": "2026-08-01",
+          "field": "solution.differentiators",
+          "label": "方案差异点",
+          "value": [
+            "真实数据接入",
+            "答案可溯源",
+            "本地部署数据不出园区"
+          ],
+          "value_text": "真实数据接入；答案可溯源；本地部署数据不出园区",
+          "quote": "突出方案差异化价值与竞争对比",
+          "change": "added",
+          "prev_version": 5,
+          "superseded_by": 7
+        },
+        {
+          "version": 7,
+          "version_id": "case_02/solution/7",
+          "seq": 23,
+          "date": "2026-08-02",
+          "field": "solution.tech_choice",
+          "label": "技术选型",
+          "value": "MCP 开放协议（而非自建 API），降低多模型适配成本",
+          "value_text": "MCP 开放协议（而非自建 API），降低多模型适配成本",
+          "quote": "说明技术选型依据与实施里程碑计划",
+          "change": "added",
+          "prev_version": 6,
+          "superseded_by": 8
+        },
+        {
+          "version": 8,
+          "version_id": "case_02/solution/8",
+          "seq": 24,
+          "date": "2026-08-02",
+          "field": "solution.deliverables",
+          "label": "交付成果清单",
+          "value": [
+            "接口文档",
+            "部署手册",
+            "运维手册",
+            "工具清单",
+            "权限矩阵"
+          ],
+          "value_text": "接口文档；部署手册；运维手册；工具清单；权限矩阵",
+          "quote": "明确交付成果清单与现有系统对接方案",
+          "change": "added",
+          "prev_version": 7,
+          "superseded_by": 9
+        },
+        {
+          "version": 9,
+          "version_id": "case_02/solution/9",
+          "seq": 26,
+          "date": "2026-08-05",
+          "field": "solution.objections",
+          "label": "客户异议",
+          "value": [
+            "调数据绕过权限",
+            "数据用于模型训练",
+            "厂商跑路无人维护"
+          ],
+          "value_text": "调数据绕过权限；数据用于模型训练；厂商跑路无人维护",
+          "quote": "汇总客户核心异议并给出针对性回应",
+          "change": "added",
+          "prev_version": 8,
+          "superseded_by": 10
+        },
+        {
+          "version": 10,
+          "version_id": "case_02/solution/10",
+          "seq": 26,
+          "date": "2026-08-05",
+          "field": "solution.commitments",
+          "label": "承诺事项",
+          "value": [
+            "网关强制鉴权+审计",
+            "数据不用于训练+脱敏水印",
+            "驻场+长期服务协议"
+          ],
+          "value_text": "网关强制鉴权+审计；数据不用于训练+脱敏水印；驻场+长期服务协议",
+          "quote": "汇总客户核心异议并给出针对性回应",
+          "change": "added",
+          "prev_version": 9,
+          "superseded_by": 11
+        },
+        {
+          "version": 11,
+          "version_id": "case_02/solution/11",
+          "seq": 35,
+          "date": "2026-08-28",
+          "field": "solution.change",
+          "label": "方案调整",
+          "value": "检索结果增加溯源标识（来源+更新时间），版本 V1.4",
+          "value_text": "检索结果增加溯源标识（来源+更新时间），版本 V1.4",
+          "quote": "记录方案调整内容并确认版本留痕",
+          "change": "added",
+          "prev_version": 10,
+          "superseded_by": null
+        }
+      ]
+    },
+    "budget": {
+      "key": "budget",
+      "label": "预算与费用",
+      "prefixes": [
+        "budget"
+      ],
+      "first_seq": 8,
+      "last_seq": 56,
+      "current_version": 7,
+      "versions": [
+        {
+          "version": 1,
+          "version_id": "case_02/budget/1",
+          "seq": 8,
+          "date": "2026-06-25",
+          "field": "budget.status",
+          "label": "预算状态",
+          "value": "有专项",
+          "value_text": "有专项",
+          "quote": "了解预算规模与费用构成方向",
+          "change": "added",
+          "prev_version": null,
+          "superseded_by": 2
+        },
+        {
+          "version": 2,
+          "version_id": "case_02/budget/2",
+          "seq": 8,
+          "date": "2026-06-25",
+          "field": "budget.cost_structure",
+          "label": "费用构成",
+          "value": [
+            "平台授权",
+            "实施集成",
+            "驻场人力",
+            "运维"
+          ],
+          "value_text": "平台授权；实施集成；驻场人力；运维",
+          "quote": "了解预算规模与费用构成方向",
+          "change": "added",
+          "prev_version": 1,
+          "superseded_by": 3
+        },
+        {
+          "version": 3,
+          "version_id": "case_02/budget/3",
+          "seq": 9,
+          "date": "2026-06-30",
+          "field": "budget.approval",
+          "label": "预算审批路径",
+          "value": "研发数字化专项；分管研发副总裁审批，超额度上总裁办公会",
+          "value_text": "研发数字化专项；分管研发副总裁审批，超额度上总裁办公会",
+          "quote": "确认预算来源与审批层级、投入意愿与紧迫程度",
+          "change": "added",
+          "prev_version": 2,
+          "superseded_by": 4
+        },
+        {
+          "version": 4,
+          "version_id": "case_02/budget/4",
+          "seq": 28,
+          "date": "2026-08-10",
+          "field": "budget.quote_range",
+          "label": "报价区间",
+          "value": "平台授权+实施集成+驻场服务三块区间报价；最终等场景清单",
+          "value_text": "平台授权+实施集成+驻场服务三块区间报价；最终等场景清单",
+          "quote": "给出初步价格区间与成本对比分析",
+          "change": "added",
+          "prev_version": 3,
+          "superseded_by": 5
+        },
+        {
+          "version": 5,
+          "version_id": "case_02/budget/5",
+          "seq": 29,
+          "date": "2026-08-12",
+          "field": "budget.roi",
+          "label": "ROI 测算",
+          "value": "三年账静态回收期<2年；按六折保守口径复算",
+          "value_text": "三年账静态回收期<2年；按六折保守口径复算",
+          "quote": "沟通 ROI 测算口径与性价比说明",
+          "change": "added",
+          "prev_version": 4,
+          "superseded_by": 6
+        },
+        {
+          "version": 6,
+          "version_id": "case_02/budget/6",
+          "seq": 50,
+          "date": "2026-09-22",
+          "field": "budget.roi_final",
+          "label": "最终 ROI",
+          "value": "保守口径回收期2年+，评审标准内通过",
+          "value_text": "保守口径回收期2年+，评审标准内通过",
+          "quote": "确认最终价值测算口径与预算数字",
+          "change": "added",
+          "prev_version": 5,
+          "superseded_by": 7
+        },
+        {
+          "version": 7,
+          "version_id": "case_02/budget/7",
+          "seq": 56,
+          "date": "2026-09-25",
+          "field": "budget.lock",
+          "label": "预算锁定安排",
+          "value": "评审通过后按立项金额预留；付款按标准模板；驻场按人天",
+          "value_text": "评审通过后按立项金额预留；付款按标准模板；驻场按人天",
+          "quote": "最终对齐 ROI 测算口径与预算锁定安排",
+          "change": "added",
+          "prev_version": 6,
+          "superseded_by": null
+        }
+      ]
+    },
+    "decision": {
+      "key": "decision",
+      "label": "决策与流程",
+      "prefixes": [
+        "decision",
+        "stakeholders"
+      ],
+      "first_seq": 10,
+      "last_seq": 53,
+      "current_version": 9,
+      "versions": [
+        {
+          "version": 1,
+          "version_id": "case_02/decision/1",
+          "seq": 10,
+          "date": "2026-07-02",
+          "field": "stakeholders",
+          "label": "关键干系人",
+          "value": [
+            "信息技术部（牵头）",
+            "中央研究院（业务价值）",
+            "事业群设计团队（使用）",
+            "法务与信息安全（合规）"
+          ],
+          "value_text": "信息技术部（牵头）；中央研究院（业务价值）；事业群设计团队（使用）；法务与信息安全（合规）",
+          "quote": "他说他支持这个方向，但强调别搞成 IT 自嗨，要让研发人员真用起来。",
+          "change": "added",
+          "prev_version": null,
+          "superseded_by": 2
+        },
+        {
+          "version": 2,
+          "version_id": "case_02/decision/2",
+          "seq": 11,
+          "date": "2026-07-06",
+          "field": "decision.chain",
+          "label": "决策链路",
+          "value": [
+            "信息技术部发起",
+            "中央研究院会签",
+            "信息安全评审",
+            "预算报分管副总裁",
+            "超额度上总裁办公会"
+          ],
+          "value_text": "信息技术部发起；中央研究院会签；信息安全评审；预算报分管副总裁；超额度上总裁办公会",
+          "quote": "梳理决策审批链路与最终决策人",
+          "change": "added",
+          "prev_version": 1,
+          "superseded_by": 3
+        },
+        {
+          "version": 3,
+          "version_id": "case_02/decision/3",
+          "seq": 11,
+          "date": "2026-07-06",
+          "field": "decision.final_maker",
+          "label": "最终决策人",
+          "value": "分管研发的副总裁",
+          "value_text": "分管研发的副总裁",
+          "quote": "梳理决策审批链路与最终决策人",
+          "change": "added",
+          "prev_version": 2,
+          "superseded_by": 4
+        },
+        {
+          "version": 4,
+          "version_id": "case_02/decision/4",
+          "seq": 13,
+          "date": "2026-07-10",
+          "field": "decision.立项前置",
+          "label": "立项前置条件",
+          "value": [
+            "数据分级分类清单（信息安全盖章）",
+            "模型与应用范围明确"
+          ],
+          "value_text": "数据分级分类清单（信息安全盖章）；模型与应用范围明确",
+          "quote": "确认立项内部流程与启动前置条件",
+          "change": "added",
+          "prev_version": 3,
+          "superseded_by": 5
+        },
+        {
+          "version": 5,
+          "version_id": "case_02/decision/5",
+          "seq": 13,
+          "date": "2026-07-10",
+          "field": "decision.立项材料",
+          "label": "立项材料",
+          "value": [
+            "需求说明",
+            "技术方案",
+            "预算明细",
+            "安全评估报告"
+          ],
+          "value_text": "需求说明；技术方案；预算明细；安全评估报告",
+          "quote": "确认立项内部流程与启动前置条件",
+          "change": "added",
+          "prev_version": 4,
+          "superseded_by": 6
+        },
+        {
+          "version": 6,
+          "version_id": "case_02/decision/6",
+          "seq": 33,
+          "date": "2026-08-24",
+          "field": "decision.factors_order",
+          "label": "决策因素排序",
+          "value": [
+            "数据安全方案",
+            "验证效果",
+            "价格与服务"
+          ],
+          "value_text": "数据安全方案；验证效果；价格与服务",
+          "quote": "摸底各角色态度倾向与决策影响因素",
+          "change": "added",
+          "prev_version": 5,
+          "superseded_by": 7
+        },
+        {
+          "version": 7,
+          "version_id": "case_02/decision/7",
+          "seq": 39,
+          "date": "2026-09-07",
+          "field": "decision.review_status",
+          "label": "decision.review_status",
+          "value": "评审已通过（放行）",
+          "value_text": "评审已通过（放行）",
+          "quote": "确认验证场景范围与测试环境配置",
+          "change": "added",
+          "prev_version": 6,
+          "superseded_by": 8
+        },
+        {
+          "version": 8,
+          "version_id": "case_02/decision/8",
+          "seq": 47,
+          "date": "2026-09-17",
+          "field": "decision.after_verification",
+          "label": "验证后审批路径",
+          "value": "IT发起→研究院会签→安全评审→预算报副总裁；技术支持函+验证结论作附件",
+          "value_text": "IT发起→研究院会签→安全评审→预算报副总裁；技术支持函+验证结论作附件",
+          "quote": "确认立项与预算审批路径",
+          "change": "added",
+          "prev_version": 7,
+          "superseded_by": 9
+        },
+        {
+          "version": 9,
+          "version_id": "case_02/decision/9",
+          "seq": 53,
+          "date": "2026-09-23",
+          "field": "decision.handoff",
+          "label": "商务阶段分工",
+          "value": "验证报告我方出、IT审签；立项材料徐总牵头；商务转郑总牵头",
+          "value_text": "验证报告我方出、IT审签；立项材料徐总牵头；商务转郑总牵头",
+          "quote": "确认后续推进计划与责任分工",
+          "change": "added",
+          "prev_version": 8,
+          "superseded_by": null
+        }
+      ]
+    },
+    "competition": {
+      "key": "competition",
+      "label": "竞争与选型",
+      "prefixes": [
+        "competition"
+      ],
+      "first_seq": 12,
+      "last_seq": 52,
+      "current_version": 8,
+      "versions": [
+        {
+          "version": 1,
+          "version_id": "case_02/competition/1",
+          "seq": 12,
+          "date": "2026-07-08",
+          "field": "competition.key_people",
+          "label": "关键影响人",
+          "value": [
+            "分管研发副总裁（预算/方向）",
+            "信息安全负责人（数据）",
+            "叶知秋（业务价值）"
+          ],
+          "value_text": "分管研发副总裁（预算/方向）；信息安全负责人（数据）；叶知秋（业务价值）",
+          "quote": "了解项目关键影响人",
+          "change": "added",
+          "prev_version": null,
+          "superseded_by": 2
+        },
+        {
+          "version": 2,
+          "version_id": "case_02/competition/2",
+          "seq": 16,
+          "date": "2026-07-21",
+          "field": "competition.competitors",
+          "label": "已介入竞品",
+          "value": [
+            "数据中台厂商",
+            "AI 应用厂商（开箱即用助手）"
+          ],
+          "value_text": "数据中台厂商；AI 应用厂商（开箱即用助手）",
+          "quote": "了解竞品介入情况与选型关键决策因素",
+          "change": "added",
+          "prev_version": 1,
+          "superseded_by": 3
+        },
+        {
+          "version": 3,
+          "version_id": "case_02/competition/3",
+          "seq": 16,
+          "date": "2026-07-21",
+          "field": "competition.key_factors",
+          "label": "选型关键因素",
+          "value": [
+            "现有系统适配深度",
+            "数据安全方案",
+            "真实落地案例"
+          ],
+          "value_text": "现有系统适配深度；数据安全方案；真实落地案例",
+          "quote": "了解竞品介入情况与选型关键决策因素",
+          "change": "added",
+          "prev_version": 2,
+          "superseded_by": 4
+        },
+        {
+          "version": 4,
+          "version_id": "case_02/competition/4",
+          "seq": 17,
+          "date": "2026-07-23",
+          "field": "competition.trend",
+          "label": "选型倾向",
+          "value": "稳中求快；倾向本地化部署；有开源自研声音但非主流",
+          "value_text": "稳中求快；倾向本地化部署；有开源自研声音但非主流",
+          "quote": "了解客户选型倾向",
+          "change": "added",
+          "prev_version": 3,
+          "superseded_by": 5
+        },
+        {
+          "version": 5,
+          "version_id": "case_02/competition/5",
+          "seq": 28,
+          "date": "2026-08-10",
+          "field": "competition.selfbuild",
+          "label": "自研对比",
+          "value": "自研三年人力+维护成本高于我方方案",
+          "value_text": "自研三年人力+维护成本高于我方方案",
+          "quote": "给出初步价格区间与成本对比分析",
+          "change": "added",
+          "prev_version": 4,
+          "superseded_by": 6
+        },
+        {
+          "version": 6,
+          "version_id": "case_02/competition/6",
+          "seq": 32,
+          "date": "2026-08-20",
+          "field": "competition.assessment",
+          "label": "竞品评估",
+          "value": "数据中台方案重周期长报价高；AI应用厂商演示好但接入深度存疑",
+          "value_text": "数据中台方案重周期长报价高；AI应用厂商演示好但接入深度存疑",
+          "quote": "对比竞品方案并预判竞争风险",
+          "change": "added",
+          "prev_version": 5,
+          "superseded_by": 7
+        },
+        {
+          "version": 7,
+          "version_id": "case_02/competition/7",
+          "seq": 46,
+          "date": "2026-09-16",
+          "field": "competition.trend",
+          "label": "选型倾向",
+          "value": "竞品演示用模拟数据、真实接入出问题；选型明显偏向我们",
+          "value_text": "竞品演示用模拟数据、真实接入出问题；选型明显偏向我们",
+          "quote": "对比竞品验证效果并观察选型倾向变化",
+          "change": "updated",
+          "prev_version": 6,
+          "superseded_by": 8
+        },
+        {
+          "version": 8,
+          "version_id": "case_02/competition/8",
+          "seq": 52,
+          "date": "2026-09-23",
+          "field": "competition.selection_order",
+          "label": "选型排序",
+          "value": "技术评审按我方验证结论，选型排第一；后续邀请比选",
+          "value_text": "技术评审按我方验证结论，选型排第一；后续邀请比选",
+          "quote": "确认选型倾向变化与立项审批衔接",
+          "change": "added",
+          "prev_version": 7,
+          "superseded_by": null
+        }
+      ]
+    },
+    "timeline": {
+      "key": "timeline",
+      "label": "时间与节奏",
+      "prefixes": [
+        "timeline"
+      ],
+      "first_seq": 9,
+      "last_seq": 23,
+      "current_version": 5,
+      "versions": [
+        {
+          "version": 1,
+          "version_id": "case_02/timeline/1",
+          "seq": 9,
+          "date": "2026-06-30",
+          "field": "timeline.urgency",
+          "label": "紧迫程度",
+          "value": "年底前要看到一期成果",
+          "value_text": "年底前要看到一期成果",
+          "quote": "确认预算来源与审批层级、投入意愿与紧迫程度",
+          "change": "added",
+          "prev_version": null,
+          "superseded_by": 2
+        },
+        {
+          "version": 2,
+          "version_id": "case_02/timeline/2",
+          "seq": 14,
+          "date": "2026-07-14",
+          "field": "timeline.milestones",
+          "label": "关键时间节点",
+          "value": [
+            "7月中方案初稿",
+            "8月初安全评审",
+            "8月底立项会",
+            "9月锁预算",
+            "10月中开发",
+            "12月一期验收",
+            "数据盘点与分级",
+            "网关与适配器开发",
+            "典型场景联调",
+            "试点上线"
+          ],
+          "value_text": "7月中方案初稿；8月初安全评审；8月底立项会；9月锁预算；10月中开发；12月一期验收；数据盘点与分级；网关与适配器开发；典型场景联调；试点上线",
+          "quote": "确认预计立项时间与关键时间节点",
+          "change": "added",
+          "prev_version": 1,
+          "superseded_by": 3
+        },
+        {
+          "version": 3,
+          "version_id": "case_02/timeline/3",
+          "seq": 14,
+          "date": "2026-07-14",
+          "field": "timeline.target_sign",
+          "label": "预计签约",
+          "value": "2026-12",
+          "value_text": "2026-12",
+          "quote": "确认预计立项时间与关键时间节点",
+          "change": "added",
+          "prev_version": 2,
+          "superseded_by": 4
+        },
+        {
+          "version": 4,
+          "version_id": "case_02/timeline/4",
+          "seq": 15,
+          "date": "2026-07-16",
+          "field": "timeline.cycle",
+          "label": "项目周期",
+          "value": "立项到稳定运行 4–5 个月，数据清洗单列",
+          "value_text": "立项到稳定运行 4–5 个月，数据清洗单列",
+          "quote": "确认项目整体周期预期",
+          "change": "added",
+          "prev_version": 3,
+          "superseded_by": 5
+        },
+        {
+          "version": 5,
+          "version_id": "case_02/timeline/5",
+          "seq": 23,
+          "date": "2026-08-02",
+          "field": "timeline.milestones",
+          "label": "关键时间节点",
+          "value": [
+            "数据盘点与分级",
+            "网关与适配器开发",
+            "典型场景联调",
+            "试点上线"
+          ],
+          "value_text": "数据盘点与分级；网关与适配器开发；典型场景联调；试点上线",
+          "quote": "说明技术选型依据与实施里程碑计划",
+          "change": "updated",
+          "prev_version": 4,
+          "superseded_by": null
+        }
+      ]
+    },
+    "relationship": {
+      "key": "relationship",
+      "label": "关系与角色",
+      "prefixes": [
+        "attitudes",
+        "support",
+        "exec_focus",
+        "exec_review",
+        "exec_accept",
+        "contact"
+      ],
+      "first_seq": 3,
+      "last_seq": 51,
+      "current_version": 5,
+      "versions": [
+        {
+          "version": 1,
+          "version_id": "case_02/relationship/1",
+          "seq": 3,
+          "date": "2026-06-10",
+          "field": "support.internal",
+          "label": "内部认可度",
+          "value": "研发条线欢迎；信息安全口顾虑数据外流；管理层要量化效果才批预算",
+          "value_text": "研发条线欢迎；信息安全口顾虑数据外流；管理层要量化效果才批预算",
+          "quote": "确认需求发起主体与内部认可度",
+          "change": "added",
+          "prev_version": null,
+          "superseded_by": 2
+        },
+        {
+          "version": 2,
+          "version_id": "case_02/relationship/2",
+          "seq": 33,
+          "date": "2026-08-24",
+          "field": "attitudes",
+          "label": "角色态度",
+          "value": {
+            "徐国栋": "明确支持",
+            "叶知秋": "偏支持看验证数据",
+            "信息安全负责人": "中立偏谨慎，最大变量",
+            "分管副总裁": "等安全+预算"
+          },
+          "value_text": "徐国栋：明确支持；叶知秋：偏支持看验证数据；信息安全负责人：中立偏谨慎，最大变量；分管副总裁：等安全+预算",
+          "quote": "摸底各角色态度倾向与决策影响因素",
+          "change": "added",
+          "prev_version": 1,
+          "superseded_by": 3
+        },
+        {
+          "version": 3,
+          "version_id": "case_02/relationship/3",
+          "seq": 34,
+          "date": "2026-08-26",
+          "field": "exec_focus",
+          "label": "决策层关注点",
+          "value": "高总：研发真用 + 数据安全不出事；价格不敏感；支持FDE驻场",
+          "value_text": "高总：研发真用 + 数据安全不出事；价格不敏感；支持FDE驻场",
+          "quote": "确认关键决策人的核心关注点",
+          "change": "added",
+          "prev_version": 2,
+          "superseded_by": 4
+        },
+        {
+          "version": 4,
+          "version_id": "case_02/relationship/4",
+          "seq": 48,
+          "date": "2026-09-21",
+          "field": "exec_review",
+          "label": "决策层评审",
+          "value": "高总认可验证结果；要求 10 月内定；让郑总牵头商务",
+          "value_text": "高总认可验证结果；要求 10 月内定；让郑总牵头商务",
+          "quote": "向决策层展示验证效果并听取反馈",
+          "change": "added",
+          "prev_version": 3,
+          "superseded_by": 5
+        },
+        {
+          "version": 5,
+          "version_id": "case_02/relationship/5",
+          "seq": 51,
+          "date": "2026-09-22",
+          "field": "exec_accept",
+          "label": "决策层认可",
+          "value": "高总接受验证结论；安全评审是签字前最后顾虑；支持FDE",
+          "value_text": "高总接受验证结论；安全评审是签字前最后顾虑；支持FDE",
+          "quote": "确认决策层整体满意度与后续期望",
+          "change": "added",
+          "prev_version": 4,
+          "superseded_by": null
+        }
+      ]
+    },
+    "technical": {
+      "key": "technical",
+      "label": "技术验证与集成",
+      "prefixes": [
+        "verification",
+        "acceptance",
+        "integration",
+        "integration_points"
+      ],
+      "first_seq": 6,
+      "last_seq": 57,
+      "current_version": 20,
+      "versions": [
+        {
+          "version": 1,
+          "version_id": "case_02/technical/1",
+          "seq": 6,
+          "date": "2026-06-19",
+          "field": "acceptance.criteria",
+          "label": "验收标准",
+          "value": [
+            "检索准确率≥90%",
+            "不编造数据",
+            "响应延迟数秒级",
+            "越权零容忍"
+          ],
+          "value_text": "检索准确率≥90%；不编造数据；响应延迟数秒级；越权零容忍",
+          "quote": "徐总说验收要看几个硬数字：设计检索的准确率要到九成以上、AI 回答中不能出现编造的数据（他说这是底线）、响应延迟在几秒内、权限越权零容忍。",
+          "change": "added",
+          "prev_version": null,
+          "superseded_by": 2
+        },
+        {
+          "version": 2,
+          "version_id": "case_02/technical/2",
+          "seq": 7,
+          "date": "2026-06-23",
+          "field": "acceptance.mode",
+          "label": "验收方式",
+          "value": "两层验收 + 三方会签（IT、中央研究院、信息安全）",
+          "value_text": "两层验收 + 三方会签（IT、中央研究院、信息安全）",
+          "quote": "卢工说验收他们会分两层：技术层由他们 IT 口拿测试用例跑，业务层由研发人员真实使用打分。",
+          "change": "added",
+          "prev_version": 1,
+          "superseded_by": 3
+        },
+        {
+          "version": 3,
+          "version_id": "case_02/technical/3",
+          "seq": 24,
+          "date": "2026-08-02",
+          "field": "integration_points",
+          "label": "系统对接要求",
+          "value": [
+            "经统一网关、不直连",
+            "复用现有账号与权限体系",
+            "内网部署适配器"
+          ],
+          "value_text": "经统一网关、不直连；复用现有账号与权限体系；内网部署适配器",
+          "quote": "明确交付成果清单与现有系统对接方案",
+          "change": "added",
+          "prev_version": 2,
+          "superseded_by": 4
+        },
+        {
+          "version": 4,
+          "version_id": "case_02/technical/4",
+          "seq": 25,
+          "date": "2026-08-03",
+          "field": "integration.sync",
+          "label": "数据同步机制",
+          "value": "变更推送 + 查询实时读源 + 历史一次性初始化；失败告警补偿",
+          "value_text": "变更推送 + 查询实时读源 + 历史一次性初始化；失败告警补偿",
+          "quote": "确认数据同步机制与系统兼容性说明",
+          "change": "added",
+          "prev_version": 3,
+          "superseded_by": 5
+        },
+        {
+          "version": 5,
+          "version_id": "case_02/technical/5",
+          "seq": 25,
+          "date": "2026-08-03",
+          "field": "integration.compatibility",
+          "label": "系统兼容性",
+          "value": [
+            "PLM",
+            "仿真平台",
+            "OA",
+            "身份平台"
+          ],
+          "value_text": "PLM；仿真平台；OA；身份平台",
+          "quote": "确认数据同步机制与系统兼容性说明",
+          "change": "added",
+          "prev_version": 4,
+          "superseded_by": 6
+        },
+        {
+          "version": 6,
+          "version_id": "case_02/technical/6",
+          "seq": 30,
+          "date": "2026-08-14",
+          "field": "verification.plan",
+          "label": "验证方案",
+          "value": [
+            "离线历史用例回测",
+            "三个典型场景试运行"
+          ],
+          "value_text": "离线历史用例回测；三个典型场景试运行",
+          "quote": "建议验证模式并明确验证范围与标准",
+          "change": "added",
+          "prev_version": 5,
+          "superseded_by": 7
+        },
+        {
+          "version": 7,
+          "version_id": "case_02/technical/7",
+          "seq": 30,
+          "date": "2026-08-14",
+          "field": "verification.scope",
+          "label": "验证范围",
+          "value": [
+            "物料替代料检索",
+            "变更影响分析",
+            "测试报告问答"
+          ],
+          "value_text": "物料替代料检索；变更影响分析；测试报告问答",
+          "quote": "建议验证模式并明确验证范围与标准",
+          "change": "added",
+          "prev_version": 6,
+          "superseded_by": 8
+        },
+        {
+          "version": 8,
+          "version_id": "case_02/technical/8",
+          "seq": 31,
+          "date": "2026-08-18",
+          "field": "verification.preconditions",
+          "label": "验证前置条件",
+          "value": [
+            "数据分级清单完成并通过安全评审",
+            "测试环境与生产隔离"
+          ],
+          "value_text": "数据分级清单完成并通过安全评审；测试环境与生产隔离",
+          "quote": "确认验证启动条件、时间计划与客户配合要求",
+          "change": "added",
+          "prev_version": 7,
+          "superseded_by": 9
+        },
+        {
+          "version": 9,
+          "version_id": "case_02/technical/9",
+          "seq": 31,
+          "date": "2026-08-18",
+          "field": "verification.timeline",
+          "label": "验证时间",
+          "value": "9月初启动、3周、9月预算评审前出结果",
+          "value_text": "9月初启动、3周、9月预算评审前出结果",
+          "quote": "确认验证启动条件、时间计划与客户配合要求",
+          "change": "added",
+          "prev_version": 8,
+          "superseded_by": 10
+        },
+        {
+          "version": 10,
+          "version_id": "case_02/technical/10",
+          "seq": 37,
+          "date": "2026-09-03",
+          "field": "verification.readiness",
+          "label": "验证准备",
+          "value": "离线回测下周启动；数据样例已从 PLM 导出；独立测试段",
+          "value_text": "离线回测下周启动；数据样例已从 PLM 导出；独立测试段",
+          "quote": "细化验证模式安排并强化我方差异化优势",
+          "change": "added",
+          "prev_version": 9,
+          "superseded_by": 11
+        },
+        {
+          "version": 11,
+          "version_id": "case_02/technical/11",
+          "seq": 38,
+          "date": "2026-09-04",
+          "field": "integration.details",
+          "label": "对接细节",
+          "value": [
+            "适配器断点续传与重试",
+            "兼容身份平台两种认证",
+            "权限映射对齐现有角色"
+          ],
+          "value_text": "适配器断点续传与重试；兼容身份平台两种认证；权限映射对齐现有角色",
+          "quote": "复核系统对接方案细节并确认业务价值落地路径",
+          "change": "added",
+          "prev_version": 10,
+          "superseded_by": 12
+        },
+        {
+          "version": 12,
+          "version_id": "case_02/technical/12",
+          "seq": 39,
+          "date": "2026-09-07",
+          "field": "verification.start",
+          "label": "验证启动",
+          "value": "验证启动：3 用例锁定，内网测试段、脱敏样例库、测试账号",
+          "value_text": "验证启动：3 用例锁定，内网测试段、脱敏样例库、测试账号",
+          "quote": "确认验证场景范围与测试环境配置",
+          "change": "added",
+          "prev_version": 11,
+          "superseded_by": 13
+        },
+        {
+          "version": 13,
+          "version_id": "case_02/technical/13",
+          "seq": 40,
+          "date": "2026-09-08",
+          "field": "verification.metrics",
+          "label": "验证指标",
+          "value": {
+            "准确率": "90%+",
+            "延迟": "符合预期",
+            "越权": "0"
+          },
+          "value_text": "准确率：90%+；延迟：符合预期；越权：0",
+          "quote": "复盘验证范围与验收标准，对照核心指标实测情况",
+          "change": "added",
+          "prev_version": 12,
+          "superseded_by": 14
+        },
+        {
+          "version": 14,
+          "version_id": "case_02/technical/14",
+          "seq": 41,
+          "date": "2026-09-09",
+          "field": "verification.stability",
+          "label": "稳定性表现",
+          "value": "成功率99%+，延迟中位数达标；偶发超时需优化告警",
+          "value_text": "成功率99%+，延迟中位数达标；偶发超时需优化告警",
+          "quote": "了解业务场景实际运行效果与性能稳定性表现",
+          "change": "added",
+          "prev_version": 13,
+          "superseded_by": 15
+        },
+        {
+          "version": 15,
+          "version_id": "case_02/technical/15",
+          "seq": 42,
+          "date": "2026-09-10",
+          "field": "verification.roi_actual",
+          "label": "试运行价值",
+          "value": "一年节省约为初版测算的七成",
+          "value_text": "一年节省约为初版测算的七成",
+          "quote": "用试运行数据测算实际业务价值与 ROI",
+          "change": "added",
+          "prev_version": 14,
+          "superseded_by": 16
+        },
+        {
+          "version": 16,
+          "version_id": "case_02/technical/16",
+          "seq": 44,
+          "date": "2026-09-14",
+          "field": "verification.rectification",
+          "label": "整改方案",
+          "value": "别名清洗映射 + OCR 预处理，本周完成、下周回归",
+          "value_text": "别名清洗映射 + OCR 预处理，本周完成、下周回归",
+          "quote": "确认问题整改方案与后续推进计划",
+          "change": "added",
+          "prev_version": 15,
+          "superseded_by": 17
+        },
+        {
+          "version": 17,
+          "version_id": "case_02/technical/17",
+          "seq": 45,
+          "date": "2026-09-15",
+          "field": "verification.satisfaction",
+          "label": "使用满意度",
+          "value": "满意度 8 分；建议项目维度过滤、引用链接、更新时间提示",
+          "value_text": "满意度 8 分；建议项目维度过滤、引用链接、更新时间提示",
+          "quote": "收集一线使用满意度评价与改进建议",
+          "change": "added",
+          "prev_version": 16,
+          "superseded_by": 18
+        },
+        {
+          "version": 18,
+          "version_id": "case_02/technical/18",
+          "seq": 49,
+          "date": "2026-09-21",
+          "field": "verification.rectified",
+          "label": "整改复测",
+          "value": "别名误匹配与OCR问题整改达标，核心指标稳定在验收基线",
+          "value_text": "别名误匹配与OCR问题整改达标，核心指标稳定在验收基线",
+          "quote": "核对整改后指标复测结果与保障措施落实",
+          "change": "added",
+          "prev_version": 17,
+          "superseded_by": 19
+        },
+        {
+          "version": 19,
+          "version_id": "case_02/technical/19",
+          "seq": 55,
+          "date": "2026-09-24",
+          "field": "verification.report",
+          "label": "验证报告",
+          "value": "报告草稿对照验收标准通过；补充对比基线措辞",
+          "value_text": "报告草稿对照验收标准通过；补充对比基线措辞",
+          "quote": "复盘验证范围与验收标准的一致性",
+          "change": "added",
+          "prev_version": 18,
+          "superseded_by": 20
+        },
+        {
+          "version": 20,
+          "version_id": "case_02/technical/20",
+          "seq": 57,
+          "date": "2026-09-25",
+          "field": "verification.stability_final",
+          "label": "最终稳定性",
+          "value": "三周稳定性统计齐备，IT 无异议；验收现场复核",
+          "value_text": "三周稳定性统计齐备，IT 无异议；验收现场复核",
+          "quote": "复核系统性能稳定性表现与验收准备",
+          "change": "added",
+          "prev_version": 19,
+          "superseded_by": null
+        }
+      ]
+    },
+    "commercial": {
+      "key": "commercial",
+      "label": "商务与交付",
+      "prefixes": [
+        "procurement",
+        "contract",
+        "delivery",
+        "expansion"
+      ],
+      "first_seq": null,
+      "last_seq": null,
+      "current_version": 0,
+      "versions": []
+    }
+  }
+}

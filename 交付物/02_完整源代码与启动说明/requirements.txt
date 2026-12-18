@@ -1,0 +1,13 @@
+# 核心 Python 依赖（Agent B / 对话编排 / 数据服务 / 评测）
+# Agent A 本身只依赖标准库与 DeepSeek HTTP API。
+jsonschema>=4.18,<5
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2,<3
+psycopg[binary]>=3.1
+python-multipart>=0.0.9
+
+# 前端依赖见 src/前端/ai-sales-agent-feat-frontend-web/src/frontend/package.json
+# 本地运行环境已分别装在：
+#   src/agentB/agentb/.venv
+#   src/数据库/.venv

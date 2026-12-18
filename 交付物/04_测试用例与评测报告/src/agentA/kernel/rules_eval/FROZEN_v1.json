@@ -1,0 +1,64 @@
+{
+  "spec_version": "risk_judge_v1",
+  "frozen_at": "2026-11-25",
+  "spec_fingerprint": "dc6b709c13d266fe3a201892eda1032ab900fcee4b0982739c54e1c81eb1a57b",
+  "model": "deepseek-chat",
+  "samples": 3,
+  "judge_method": "LLM 语义 onset 判定 + 3 轮多数决 + 程序回填证据 + 锁存展开",
+  "train_metrics": {
+    "budget": {
+      "P": 0.812,
+      "R": 0.65,
+      "F1": 0.722
+    },
+    "decision_chain": {
+      "P": 1.0,
+      "R": 1.0,
+      "F1": 1.0
+    },
+    "competition": {
+      "P": 1.0,
+      "R": 0.853,
+      "F1": 0.921
+    },
+    "timeline": {
+      "P": 0.161,
+      "R": 1.0,
+      "F1": 0.277
+    },
+    "relationship": {
+      "P": 0.232,
+      "R": 0.889,
+      "F1": 0.368
+    },
+    "macro_F1": 0.657,
+    "note": "6 个训练 case / 354 帧；官方 evaluate.py 复核一致"
+  },
+  "timing": {
+    "gold_onsets": 16,
+    "detected": 16,
+    "missed": 0,
+    "exact_frame": 11,
+    "late": 4,
+    "early": 1,
+    "extra_onsets": 6
+  },
+  "calibers": {
+    "budget": "只有明确不利事实（跨年重新立项/冻结/预算口径收紧）才算成立；报价区间、确认审批层级不算",
+    "decision_chain": "业务负责人表态支持但无拍板证据 → 成立",
+    "competition": "只有正式对比竞品方案算事实；了解竞品介入属待办",
+    "timeline": "客户给出优先级/先后顺序 → 成立",
+    "relationship": "客户态度/关键人角色变化 → 成立"
+  },
+  "evidence_policy": "信号可来自 new_facts，quote 必须逐字来自 changes[].evidence（V4）",
+  "known_limitations": [
+    "时间进度：同一句在 6 个 case 中仅 1 个判 present，采纳该口径带来 277 帧假阳（占误报的 5/6）",
+    "预算：事实线索在第 13/19/49 帧，金标起点在第 28 帧，时序无法对齐",
+    "竞争：case_03(16)/case_09(19) 的 onset 落在“了解竞品介入”帧，与采纳口径冲突，晚 13-16 帧",
+    "等级未建模：present 统一 medium（评测不读 level，业务需另定）",
+    "仅覆盖已冻结的 8 个 case；新 case 自动走在线 LLM"
+  ],
+  "change_protocol": [
+    "1. 改 prompt/口径 → 2. SPEC_VERSION 升版 → 3. --freeze 重跑 → 4. 更新本文件的指纹与指标 → 5. 通知模块 3/4"
+  ]
+}

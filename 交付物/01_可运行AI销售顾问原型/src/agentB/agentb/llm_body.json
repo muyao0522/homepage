@@ -1,0 +1,85 @@
+{
+    "snapshot":  {
+                     "case_id":  "case_demo",
+                     "seq":  12,
+                     "context":  {
+                                     "stage":  "价值验证",
+                                     "cadence":  {
+                                                     "days_since_first":  30,
+                                                     "days_since_last_change":  2
+                                                 }
+                                 },
+                     "risks":  {
+                                   "budget":  {
+                                                  "status":  "present",
+                                                  "level":  "high",
+                                                  "claim":  "预算审批路径尚未确认",
+                                                  "evidence":  [
+                                                                   {
+                                                                       "seq":  5,
+                                                                       "field":  "budget",
+                                                                       "quote":  "客户提到预算审批需要走内部流程"
+                                                                   }
+                                                               ],
+                                                  "gaps":  [
+                                                               "预算额度",
+                                                               "上会时间"
+                                                           ],
+                                                  "confidence":  0.8
+                                              },
+                                   "decision_chain":  {
+                                                          "status":  "uncertain",
+                                                          "level":  "medium",
+                                                          "claim":  "最终决策人尚未确认",
+                                                          "evidence":  [
+
+                                                                       ],
+                                                          "gaps":  [
+                                                                       "最终决策人",
+                                                                       "评审节点"
+                                                                   ]
+                                                      },
+                                   "competition":  {
+                                                       "status":  "absent",
+                                                       "level":  "low",
+                                                       "claim":  "暂无明确竞品信号",
+                                                       "evidence":  [
+
+                                                                    ],
+                                                       "gaps":  [
+
+                                                                ]
+                                                   },
+                                   "timeline":  {
+                                                    "status":  "present",
+                                                    "level":  "medium",
+                                                    "claim":  "客户希望下季度上线，节点偏紧",
+                                                    "evidence":  [
+                                                                     {
+                                                                         "seq":  8,
+                                                                         "field":  "timeline",
+                                                                         "quote":  "客户希望下季度完成上线"
+                                                                     }
+                                                                 ],
+                                                    "gaps":  [
+                                                                 "前置评审周期"
+                                                             ]
+                                                },
+                                   "relationship":  {
+                                                        "status":  "absent",
+                                                        "level":  "low",
+                                                        "claim":  "暂无明确关系风险",
+                                                        "evidence":  [
+
+                                                                     ],
+                                                        "gaps":  [
+
+                                                                 ]
+                                                    }
+                               }
+                 },
+    "options":  {
+                    "use_llm":  true,
+                    "outcome_mode":  "rule"
+                }
+}

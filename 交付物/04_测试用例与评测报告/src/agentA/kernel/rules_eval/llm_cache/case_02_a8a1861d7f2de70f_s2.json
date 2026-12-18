@@ -1,0 +1,46 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 19,
+      "confidence": "high",
+      "reason": "财务口头提示跨年预算需重新立项，属明确不利事实",
+      "evidence": {
+        "seq": 19,
+        "field": "requirements.change_impact"
+      }
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人表态支持但强调别搞成IT自嗨，无拍板证据",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "正式对比竞品方案并预判竞争风险",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 5,
+      "confidence": "high",
+      "reason": "客户给出交付内容优先级顺序（设计检索第一、变更分析第二）",
+      "evidence": {
+        "seq": 5,
+        "field": "priority"
+      }
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程关键人稳定推进，无调岗换人或态度明显变化",
+      "evidence": null
+    }
+  }
+}

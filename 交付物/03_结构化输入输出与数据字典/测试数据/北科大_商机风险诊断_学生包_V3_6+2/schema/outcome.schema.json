@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "required": [
+    "case_id",
+    "seq",
+    "pred_outcome"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pred_outcome": {
+      "enum": [
+        "赢单",
+        "丢单",
+        "停滞",
+        "暂停",
+        "延期"
+      ]
+    },
+    "prob_win": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

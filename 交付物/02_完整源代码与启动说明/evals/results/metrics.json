@@ -1,0 +1,132 @@
+{
+  "per_class": {
+    "budget": {
+      "tp": 60,
+      "fp": 0,
+      "fn": 0
+    },
+    "decision_chain": {
+      "tp": 300,
+      "fp": 12,
+      "fn": 0
+    },
+    "competition": {
+      "tp": 197,
+      "fp": 43,
+      "fn": 0
+    },
+    "timeline": {
+      "tp": 53,
+      "fp": 0,
+      "fn": 0
+    },
+    "relationship": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "level_acc": 0.695,
+  "outcome_acc": 0.729,
+  "cases": [
+    {
+      "case": "case_01",
+      "risk_tp": 110,
+      "risk_fp": 11,
+      "risk_fn": 0,
+      "level_acc": 0.733,
+      "outcome_acc": 1.0
+    },
+    {
+      "case": "case_02",
+      "risk_tp": 104,
+      "risk_fp": 5,
+      "risk_fn": 0,
+      "level_acc": 0.754,
+      "outcome_acc": 0.789
+    },
+    {
+      "case": "case_03",
+      "risk_tp": 104,
+      "risk_fp": 1,
+      "risk_fn": 0,
+      "level_acc": 0.969,
+      "outcome_acc": 0.766
+    },
+    {
+      "case": "case_04",
+      "risk_tp": 68,
+      "risk_fp": 17,
+      "risk_fn": 0,
+      "level_acc": 0.333,
+      "outcome_acc": 0.537
+    },
+    {
+      "case": "case_05",
+      "risk_tp": 72,
+      "risk_fp": 17,
+      "risk_fn": 0,
+      "level_acc": 0.66,
+      "outcome_acc": 0.383
+    },
+    {
+      "case": "case_09",
+      "risk_tp": 170,
+      "risk_fp": 4,
+      "risk_fn": 0,
+      "level_acc": 0.649,
+      "outcome_acc": 0.737
+    }
+  ],
+  "onset_lags": {
+    "decision_chain": [
+      -7,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "competition": [
+      -4,
+      -4,
+      0,
+      -16,
+      -16,
+      -3
+    ],
+    "budget": [
+      0,
+      0
+    ],
+    "relationship": [
+      0
+    ],
+    "timeline": [
+      0
+    ]
+  },
+  "premature": {
+    "decision_chain": {
+      "early_present": 12,
+      "early_frames": 54
+    },
+    "competition": {
+      "early_present": 43,
+      "early_frames": 157
+    },
+    "budget": {
+      "early_present": 0,
+      "early_frames": 54
+    },
+    "relationship": {
+      "early_present": 0,
+      "early_frames": 29
+    },
+    "timeline": {
+      "early_present": 0,
+      "early_frames": 4
+    }
+  },
+  "evidence_support": 1.0
+}

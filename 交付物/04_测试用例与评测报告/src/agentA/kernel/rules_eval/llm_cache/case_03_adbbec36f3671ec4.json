@@ -1,0 +1,39 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 3,
+      "confidence": "high",
+      "reason": "管理层要量化效果才批预算，预算尚未获批，仅有口头意向",
+      "evidence_seq": 3,
+      "quote": "管理层要量化效果才批预算"
+    },
+    "decision_chain": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程决策链在推进，未见评审未排期或决策人回避等风险事实",
+      "evidence_seq": null,
+      "quote": null
+    },
+    "competition": {
+      "onset_seq": 17,
+      "confidence": "high",
+      "reason": "客户开始比价并倾向竞品A低价方案，竞品已进入评估动作",
+      "evidence_seq": 17,
+      "quote": "客户开始比价，倾向竞品A的低价方案"
+    },
+    "timeline": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "里程碑与周期虽有微调但未见范围变大或里程碑后移等风险事实",
+      "evidence_seq": null,
+      "quote": null
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "关键人持续推动，未见调岗、换人或响应变慢",
+      "evidence_seq": null,
+      "quote": null
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "risk_sheet.schema.json",
+  "title": "RiskSheet — 风险单（五类固定，记录起点、依据与解除）",
+  "description": "每个案例一张。五项固定；每项记录首次成立帧(onset)、原文定位、依据、缺口、状态轨迹，以及由商单变化触发的解除。",
+  "type": "object",
+  "required": ["schema_version", "case_id", "rule_version", "updated_seq", "generated_at", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "risk_sheet_v1" },
+    "case_id": { "type": "string" },
+    "rule_version": { "type": "string" },
+    "updated_seq": { "type": "integer" },
+    "generated_at": { "type": "string" },
+    "items": {
+      "type": "object",
+      "required": ["budget", "decision_chain", "competition", "timeline", "relationship"],
+      "properties": {
+        "budget": { "$ref": "#/definitions/risk_item" },
+        "decision_chain": { "$ref": "#/definitions/risk_item" },
+        "competition": { "$ref": "#/definitions/risk_item" },
+        "timeline": { "$ref": "#/definitions/risk_item" },
+        "relationship": { "$ref": "#/definitions/risk_item" }
+      }
+    }
+  },
+  "definitions": {
+    "risk_item": {
+      "type": "object",
+      "required": ["risk_type", "label", "status", "level", "onset_seq", "evidence", "basis", "gaps", "history", "resolved"],
+      "additionalProperties": false,
+      "properties": {
+        "risk_type": { "type": "string" },
+        "label": { "type": "string" },
+        "status": { "type": "string", "enum": ["present", "uncertain", "absent"] },
+        "level": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "onset_seq": { "type": ["integer", "null"], "description": "风险首次成立的帧；未成立为 null" },
+        "evidence": {
+          "type": "array",
+          "description": "原文定位；present 时至少一条",
+          "items": {
+            "type": "object",
+            "required": ["seq", "quote"],
+            "properties": {
+              "seq": { "type": "integer" },
+              "field": { "type": "string" },
+              "quote": { "type": "string" }
+            }
+          }
+        },
+        "basis": { "type": "string", "description": "一句话依据：为什么判为当前状态" },
+        "gaps": { "type": "array", "items": { "type": "string" } },
+        "history": {
+          "type": "array",
+          "description": "只记状态变化点，不记每一帧",
+          "items": {
+            "type": "object",
+            "required": ["seq", "status"],
+            "properties": {
+              "seq": { "type": "integer" },
+              "status": { "type": "string", "enum": ["present", "uncertain", "absent"] },
+              "level": { "type": "string", "enum": ["low", "medium", "high", "critical"] }
+            }
+          }
+        },
+        "resolved": {
+          "type": ["object", "null"],
+          "description": "由商单某项变化导致风险解除时填写；未解除为 null",
+          "required": ["resolved_seq", "resolved_by", "reason", "status_after"],
+          "additionalProperties": false,
+          "properties": {
+            "resolved_seq": { "type": "integer" },
+            "resolved_by": {
+              "type": "object",
+              "required": ["item", "field", "seq", "quote"],
+              "properties": {
+                "item": { "type": "string", "description": "商单的项，如 budget" },
+                "version": { "type": "integer", "description": "商单该项的版本号" },
+                "field": { "type": "string" },
+                "seq": { "type": "integer" },
+                "quote": { "type": "string" }
+              }
+            },
+            "reason": { "type": "string" },
+            "status_after": { "type": "string", "enum": ["absent", "uncertain"] }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "budget_frozen_decision_blocked",
+  "description": "假设预算被冻结，同时客户内部评审卡住，预算与决策链风险同时升为 critical",
+  "changes": {
+    "budget": {
+      "status": "present",
+      "level": "critical",
+      "claim": "what-if：预算被冻结",
+      "evidence": [{"quote": "what-if：预算被冻结"}],
+      "gaps": ["解冻时间", "替代预算来源", "审批人态度"]
+    },
+    "decision_chain": {
+      "status": "present",
+      "level": "critical",
+      "claim": "what-if：评审卡住",
+      "evidence": [{"quote": "what-if：评审卡住"}],
+      "gaps": ["卡点环节", "升级路径", "拍板人态度"]
+    }
+  }
+}

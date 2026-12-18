@@ -1,0 +1,46 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程只有'了解预算规模''确认预算来源与审批层级'等待办议题，以及专项存在、副总裁审批路径等描述，未见预算冻结/被砍/跨年重立项等已发生事实",
+      "evidence": null
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人仅口头表态支持并强调别搞成IT自嗨，无拍板证据，支持≠已定",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "客户侧已出现竞品评估动作：数据中台方案、AI应用厂商演示，且新负责人要求重新评估需求",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "新负责人要求重新评估需求、会议多次取消，进度出现后移与推进受阻",
+      "evidence": {
+        "seq": 32,
+        "field": "exec_focus"
+      }
+    },
+    "relationship": {
+      "onset_seq": 32,
+      "confidence": "medium",
+      "reason": "关键人变动（新负责人）叠加会议连续取消，关键人推进出现松动",
+      "evidence": {
+        "seq": 32,
+        "field": "exec_focus"
+      }
+    }
+  }
+}

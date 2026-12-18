@@ -1,0 +1,46 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 49,
+      "confidence": "high",
+      "reason": "整改复测达标但预算状态被标注为冻结，预算被冻结属已发生事实",
+      "evidence": {
+        "seq": 49,
+        "field": "budget.status"
+      }
+    },
+    "decision_chain": {
+      "onset_seq": 38,
+      "confidence": "high",
+      "reason": "分管副总裁回避表态、决策上移，决策人回避且流程加了一道",
+      "evidence": {
+        "seq": 38,
+        "field": "decision.final_maker"
+      }
+    },
+    "competition": {
+      "onset_seq": 19,
+      "confidence": "high",
+      "reason": "竞品B（本地化+低价）已开始接触客户，竞品进入评估动作",
+      "evidence": {
+        "seq": 19,
+        "field": "competition.competitors"
+      }
+    },
+    "timeline": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "里程碑与周期均有确认，规范库暂缓明确不影响里程碑，未见范围变大或里程碑后移的事实",
+      "evidence": null
+    },
+    "relationship": {
+      "onset_seq": 5,
+      "confidence": "medium",
+      "reason": "客户回复变慢、会议两次改期，关键人响应明显变慢",
+      "evidence": {
+        "seq": 5,
+        "field": "contact.response"
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{"case_id": "case_02", "seq": 1, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 198, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_02", "seq": 2, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 195, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_02", "seq": 3, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 193, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_02", "seq": 4, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 191, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_02", "seq": 5, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 187, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_02", "seq": 6, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 184, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_02", "seq": 7, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 180, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_02", "seq": 8, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 178, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_02", "seq": 9, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 173, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_02", "seq": 10, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 171, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 11, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 167, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 12, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 165, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 13, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 163, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 14, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 159, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 15, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 157, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 16, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 152, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 17, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 150, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 18, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 145, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 19, "final_outcome": "延期", "next_stage": "advance", "days_to_outcome": 143, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 20, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 142, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 21, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 141, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 22, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 141, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 23, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 140, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 24, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 140, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 25, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 139, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 26, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 137, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 27, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 135, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_02", "seq": 28, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 132, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28}}
+{"case_id": "case_02", "seq": 29, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 130, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28}}
+{"case_id": "case_02", "seq": 30, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 128, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28}}
+{"case_id": "case_02", "seq": 31, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 124, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28}}
+{"case_id": "case_02", "seq": 32, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 122, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 33, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 118, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 34, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 116, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 35, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 114, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 36, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 111, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 37, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 108, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 38, "final_outcome": "延期", "next_stage": "advance", "days_to_outcome": 107, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 39, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 104, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 40, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 103, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 41, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 102, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 42, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 101, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 43, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 100, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 44, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 97, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 45, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 96, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 46, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 95, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 47, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 94, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 48, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 90, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 49, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 90, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 50, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 89, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 51, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 89, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 52, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 88, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 53, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 88, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 54, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 87, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 55, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 87, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 56, "final_outcome": "延期", "next_stage": "stay", "days_to_outcome": 86, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}
+{"case_id": "case_02", "seq": 57, "final_outcome": "延期", "next_stage": "advance", "days_to_outcome": 86, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "budget": 28, "competition": 32}}

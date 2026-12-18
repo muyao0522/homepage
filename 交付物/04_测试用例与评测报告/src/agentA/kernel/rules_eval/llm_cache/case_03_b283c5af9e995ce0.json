@@ -1,0 +1,40 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 58,
+      "confidence": "high",
+      "reason": "安全评审与预算评审通过、立项金额预留，预算此前仅为专项意向与审批路径，至第58帧才出现预算落地的明确事实",
+      "evidence": {
+        "seq": 58,
+        "field": "budget.status"
+      }
+    },
+    "decision_chain": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程决策链在推进（副总裁审批、评审通过、郑总牵头商务），未见只见执行岗、评审未排期或决策人回避等风险事实",
+      "evidence": null
+    },
+    "competition": {
+      "onset_seq": 17,
+      "confidence": "high",
+      "reason": "客户开始比价并倾向竞品A的低价方案，竞品已进入评估动作",
+      "evidence": {
+        "seq": 17,
+        "field": "competition.trend"
+      }
+    },
+    "timeline": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "里程碑与周期虽有微调但均声明不动，未见范围变大导致后移、会议连续取消或关键前置缺位",
+      "evidence": null
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "关键人持续推动（高总认可、郑总牵头商务），未见调岗换人、口头支持不落地或响应变慢",
+      "evidence": null
+    }
+  }
+}

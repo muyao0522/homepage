@@ -1,0 +1,158 @@
+# -*- coding: utf-8 -*-
+"""HTTP 服务：给前端调用的风险诊断接口（零第三方依赖）。
+
+启动：python "agent A/app/api_server.py" --port 8787
+文档：START_HERE.md
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Lock
+from typing import Any, Dict, Optional
+from urllib.parse import parse_qs, unquote, urlparse
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.service import ApiError, RiskService  # noqa: E402
+
+PKG = ROOT.parent
+SERVICE = RiskService([PKG / "01_训练集", PKG / "02_学生测试集"])
+CASE_WRITE_LOCK = Lock()
+API_VERSION = "api_v1"
+
+
+def _q1(qs: Dict[str, list]) -> Dict[str, Optional[str]]:
+    return {k: (v[0] if v else None) for k, v in qs.items()}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "SaleAgentAPI/1.0"
+
+    def log_message(self, fmt, *args):  # 静默，避免刷屏
+        return
+
+    # ---------------------------------------------------------------- 基础
+    def _cors(self) -> None:
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def _send(self, status: int, body: bytes, ctype: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self._cors()
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, obj: Any, status: int = 200) -> None:
+        payload = {"api_version": API_VERSION, **obj} if isinstance(obj, dict) else obj
+        self._send(status, json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                   "application/json; charset=utf-8")
+
+    def _error(self, err: ApiError) -> None:
+        self._json({"error": {"code": err.code, "message": err.message, "details": err.details}}, err.status)
+
+    # ---------------------------------------------------------------- 路由
+    def do_OPTIONS(self):  # noqa: N802
+        self.send_response(204)
+        self._cors()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_GET(self):  # noqa: N802
+        try:
+            u = urlparse(self.path)
+            parts = [unquote(p) for p in u.path.strip("/").split("/") if p]
+            q = _q1(parse_qs(u.query))
+
+            if parts == ["api", "health"]:
+                self._json(SERVICE.health())
+                return
+            if parts == ["api", "cases"]:
+                self._json({"cases": SERVICE.list_cases()})
+                return
+            if len(parts) >= 3 and parts[:2] == ["api", "cases"]:
+                case_id = parts[2]
+                rest = parts[3:]
+                if not rest:
+                    self._json(SERVICE.get_case(case_id))
+                    return
+                if rest == ["snapshots"]:
+                    seq = q.get("seq")
+                    self._json(SERVICE.snapshot(case_id, int(seq) if seq else None))
+                    return
+                if rest == ["risks"]:
+                    risk_type = q.get("type") or ""
+                    upto = q.get("upto_seq")
+                    self._json(SERVICE.risk_history(case_id, risk_type, int(upto) if upto else None))
+                    return
+                if rest == ["evidence"]:
+                    upto = q.get("upto_seq")
+                    self._json(SERVICE.evidence(case_id, int(upto) if upto else None,
+                                                q.get("group"), q.get("q")))
+                    return
+                if rest == ["entities"]:
+                    upto = q.get("upto_seq")
+                    self._json(SERVICE.entities(case_id, int(upto) if upto else None, q.get("kind")))
+                    return
+                if rest == ["frames"]:
+                    upto = q.get("upto_seq")
+                    self._json(SERVICE.frames(case_id, int(upto) if upto else None, q.get("group")))
+                    return
+                if rest == ["export"]:
+                    body = SERVICE.export(case_id).encode("utf-8")
+                    self._send(200, body, "application/x-ndjson; charset=utf-8")
+                    return
+            self._json({"error": {"code": "NOT_FOUND", "message": "接口不存在", "details": {}}}, 404)
+        except ApiError as err:
+            self._error(err)
+        except Exception as exc:  # 兜底，避免前端拿到空响应
+            self._json({"error": {"code": "INTERNAL", "message": f"{type(exc).__name__}: {exc}", "details": {}}}, 500)
+
+    def do_POST(self):  # noqa: N802
+        try:
+            u = urlparse(self.path)
+            parts = [unquote(p) for p in u.path.strip("/").split("/") if p]
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length) if length else b"{}"
+            try:
+                body = json.loads(raw.decode("utf-8") or "{}")
+            except json.JSONDecodeError as exc:
+                raise ApiError("INVALID_JSON", 400, f"请求体不是合法 JSON：{exc}") from exc
+
+            if parts == ["api", "cases"]:
+                with CASE_WRITE_LOCK:
+                    result = SERVICE.create_case(body)
+                self._json(result, 201)
+                return
+            if len(parts) == 4 and parts[:2] == ["api", "cases"] and parts[3] == "frames":
+                with CASE_WRITE_LOCK:
+                    result = SERVICE.append_frame(parts[2], body)
+                self._json(result)
+                return
+            self._json({"error": {"code": "NOT_FOUND", "message": "接口不存在", "details": {}}}, 404)
+        except ApiError as err:
+            self._error(err)
+        except Exception as exc:
+            self._json({"error": {"code": "INTERNAL", "message": f"{type(exc).__name__}: {exc}", "details": {}}}, 500)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8787)
+    ap.add_argument("--host", default="127.0.0.1")
+    args = ap.parse_args()
+    srv = ThreadingHTTPServer((args.host, args.port), Handler)
+    print(f"风险诊断 API -> http://{args.host}:{args.port}/api/health  （案例 {len(SERVICE.cases)} 个）")
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

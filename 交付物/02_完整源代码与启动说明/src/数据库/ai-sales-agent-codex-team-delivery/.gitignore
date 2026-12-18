@@ -1,0 +1,10 @@
+.env
+.llm_outcome_cache.json
+.llm_outcome_cache_v42.json
+.outcome-cache-*.tmp
+outputs/
+__pycache__/
+*.pyc
+demo_report.json
+01_训练集/
+02_学生测试集/

@@ -1,0 +1,40 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 19,
+      "confidence": "high",
+      "reason": "财务口头提示跨年预算需重新立项，预算存在跨年重立项风险",
+      "evidence": {
+        "seq": 19,
+        "field": "requirements.change_impact"
+      }
+    },
+    "decision_chain": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程决策链在推进，未见评审未排期或决策人回避等成立事实",
+      "evidence": null
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "medium",
+      "reason": "客户侧已对数据中台方案与AI应用厂商进行对比评估，竞品进入评估动作",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "里程碑虽有微调但未见范围变大或关键前置缺位导致进度风险成立",
+      "evidence": null
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "关键人持续推动，未见调岗换人或响应变慢",
+      "evidence": null
+    }
+  }
+}

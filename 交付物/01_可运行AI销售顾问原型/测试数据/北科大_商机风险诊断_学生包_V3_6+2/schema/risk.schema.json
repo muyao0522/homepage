@@ -1,0 +1,347 @@
+{
+  "type": "object",
+  "required": [
+    "case_id",
+    "seq",
+    "risks",
+    "context"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "stage"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string"
+        },
+        "cadence": {
+          "type": "object"
+        }
+      }
+    },
+    "risks": {
+      "type": "object",
+      "required": [
+        "budget",
+        "decision_chain",
+        "competition",
+        "timeline",
+        "relationship"
+      ],
+      "properties": {
+        "budget": {
+          "type": "object",
+          "required": [
+            "status",
+            "level",
+            "claim",
+            "evidence",
+            "gaps"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "present",
+                "uncertain",
+                "absent"
+              ]
+            },
+            "level": {
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "claim": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "seq",
+                  "quote"
+                ],
+                "properties": {
+                  "seq": {
+                    "type": "integer"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "number"
+            }
+          }
+        },
+        "decision_chain": {
+          "type": "object",
+          "required": [
+            "status",
+            "level",
+            "claim",
+            "evidence",
+            "gaps"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "present",
+                "uncertain",
+                "absent"
+              ]
+            },
+            "level": {
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "claim": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "seq",
+                  "quote"
+                ],
+                "properties": {
+                  "seq": {
+                    "type": "integer"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "number"
+            }
+          }
+        },
+        "competition": {
+          "type": "object",
+          "required": [
+            "status",
+            "level",
+            "claim",
+            "evidence",
+            "gaps"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "present",
+                "uncertain",
+                "absent"
+              ]
+            },
+            "level": {
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "claim": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "seq",
+                  "quote"
+                ],
+                "properties": {
+                  "seq": {
+                    "type": "integer"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "number"
+            }
+          }
+        },
+        "timeline": {
+          "type": "object",
+          "required": [
+            "status",
+            "level",
+            "claim",
+            "evidence",
+            "gaps"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "present",
+                "uncertain",
+                "absent"
+              ]
+            },
+            "level": {
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "claim": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "seq",
+                  "quote"
+                ],
+                "properties": {
+                  "seq": {
+                    "type": "integer"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "number"
+            }
+          }
+        },
+        "relationship": {
+          "type": "object",
+          "required": [
+            "status",
+            "level",
+            "claim",
+            "evidence",
+            "gaps"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "present",
+                "uncertain",
+                "absent"
+              ]
+            },
+            "level": {
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "claim": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "seq",
+                  "quote"
+                ],
+                "properties": {
+                  "seq": {
+                    "type": "integer"
+                  },
+                  "field": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/agent_b_result_v1.schema.json",
+  "title": "AgentBResult v1",
+  "description": "Combined Agent B response: outcome prediction plus strategy bundle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "case_id",
+    "seq",
+    "snapshot",
+    "outcome",
+    "strategy",
+    "validation",
+    "meta"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "agent_b_result_v1"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "snapshot": {
+      "type": "object",
+      "required": ["case_id", "seq", "context", "risks"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "seq": {"type": "integer", "minimum": 1},
+        "context": {"type": "object"},
+        "risks": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "outcome": {
+      "anyOf": [
+        {"$ref": "#/$defs/outcome"},
+        {"type": "null"}
+      ]
+    },
+    "strategy": {
+      "anyOf": [
+        {"$ref": "strategy_bundle.schema.json"},
+        {"type": "null"}
+      ]
+    },
+    "validation": {
+      "$ref": "#/$defs/validation"
+    },
+    "meta": {
+      "$ref": "#/$defs/meta"
+    }
+  },
+  "$defs": {
+    "outcome": {
+      "type": "object",
+      "required": ["case_id", "seq", "pred_outcome"],
+      "properties": {
+        "case_id": {"type": "string"},
+        "seq": {"type": "integer", "minimum": 1},
+        "pred_outcome": {
+          "enum": ["赢单", "丢单", "停滞", "暂停", "延期"]
+        },
+        "prob_win": {"type": "number", "minimum": 0, "maximum": 1},
+        "confidence": {"type": "string"},
+        "drivers": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "score_breakdown": {
+          "type": "object",
+          "additionalProperties": {"type": "number"}
+        },
+        "top2_candidates": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "score_margin": {"type": "number"},
+        "source": {"type": "string"},
+        "api_failed": {"type": "boolean"},
+        "api_attempts": {"type": "integer", "minimum": 0},
+        "evidence_source": {"type": "string"},
+        "failure_reason": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome_ok",
+        "strategy_ok",
+        "outcome_error",
+        "strategy_error",
+        "strategy_warnings"
+      ],
+      "properties": {
+        "outcome_ok": {"type": "boolean"},
+        "strategy_ok": {"type": "boolean"},
+        "outcome_error": {"type": ["string", "null"]},
+        "strategy_error": {"type": ["string", "null"]},
+        "strategy_warnings": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome_source",
+        "outcome_mode",
+        "strategy_contract_version",
+        "strategy_llm"
+      ],
+      "properties": {
+        "outcome_source": {"type": ["string", "null"]},
+        "outcome_mode": {"type": ["string", "null"]},
+        "strategy_contract_version": {"type": ["string", "null"]},
+        "strategy_llm": {"type": "object"}
+      }
+    }
+  }
+}

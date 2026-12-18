@@ -1,0 +1,28 @@
+{
+  "scope": "training_gold_risk",
+  "n": 354,
+  "model": "deepseek-flash",
+  "temperature": 0,
+  "predictor_sha256": "5caaffb13c1987c2ae594032a0fafaa05000cb2626829f0f41aa97cdd0b8cbba",
+  "results": [
+    {
+      "mode": "rule",
+      "acc": 0.607,
+      "macro_f1": 0.564,
+      "auc_win": 0.73,
+      "last_hit": "6/6",
+      "llm_hits": 0,
+      "cached_results": 0,
+      "successful_api_results": 0,
+      "rule_fallbacks_in_llm_only": 0,
+      "elapsed_sec": 0.23,
+      "per_class_recall": {
+        "赢单": 1.0,
+        "丢单": 0.686,
+        "停滞": 0.383,
+        "暂停": 0.167,
+        "延期": 0.526
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{"case_id": "case_03", "seq": 1, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 154, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_03", "seq": 2, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 151, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_03", "seq": 3, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 149, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_03", "seq": 4, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 147, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_03", "seq": 5, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 143, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_03", "seq": 6, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 140, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_03", "seq": 7, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 136, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_03", "seq": 8, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 134, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_03", "seq": 9, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 129, "first_risk_seq": null, "first_risk_seq_by_type": {}}
+{"case_id": "case_03", "seq": 10, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 127, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_03", "seq": 11, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 123, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_03", "seq": 12, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 121, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_03", "seq": 13, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 119, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_03", "seq": 14, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 115, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_03", "seq": 15, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 113, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10}}
+{"case_id": "case_03", "seq": 16, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 108, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 17, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 106, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 18, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 101, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 19, "final_outcome": "丢单", "next_stage": "advance", "days_to_outcome": 99, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 20, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 98, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 21, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 97, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 22, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 97, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 23, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 96, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 24, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 96, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 25, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 95, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 26, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 93, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 27, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 91, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 28, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 88, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 29, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 86, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 30, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 84, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 31, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 80, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 32, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 78, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 33, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 74, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 34, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 72, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 35, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 70, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 36, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 67, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 37, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 64, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 38, "final_outcome": "丢单", "next_stage": "advance", "days_to_outcome": 63, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 39, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 60, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 40, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 59, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 41, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 58, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 42, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 57, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 43, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 56, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 44, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 53, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 45, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 52, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 46, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 51, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 47, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 50, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 48, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 46, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 49, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 46, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 50, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 45, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 51, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 45, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 52, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 44, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 53, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 44, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 54, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 43, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 55, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 43, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 56, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 42, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 57, "final_outcome": "丢单", "next_stage": "advance", "days_to_outcome": 42, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 58, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 29, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 59, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 28, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 60, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 25, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 61, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 24, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 62, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 23, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 63, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 22, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}
+{"case_id": "case_03", "seq": 64, "final_outcome": "丢单", "next_stage": "stay", "days_to_outcome": 21, "first_risk_seq": 10, "first_risk_seq_by_type": {"decision_chain": 10, "competition": 16}}

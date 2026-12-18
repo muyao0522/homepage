@@ -1,0 +1,46 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 9,
+      "confidence": "high",
+      "reason": "预算来源与审批层级已明确，但仅停留在专项意向和口头审批路径，无额度/批复时间，预算风险成立",
+      "evidence": {
+        "seq": 9,
+        "field": "budget.approval"
+      }
+    },
+    "decision_chain": {
+      "onset_seq": 11,
+      "confidence": "medium",
+      "reason": "决策链仅梳理到分管研发副总裁，尚未见其本人参与评审或拍板，只见执行岗与流程描述，决策链风险成立",
+      "evidence": {
+        "seq": 11,
+        "field": "decision.chain"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "high",
+      "reason": "客户侧已出现竞品方案对比与评估动作（数据中台方案、AI应用厂商演示），竞争风险成立",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 36,
+      "confidence": "medium",
+      "reason": "客户内部调整优先级（文档问答提前），范围虽称不变但排序变化影响交付节奏，时间进度风险成立",
+      "evidence": {
+        "seq": 36,
+        "field": "priority"
+      }
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程关键人持续推动，未见调岗、换人或响应明显变慢等关系风险事实",
+      "evidence": null
+    }
+  }
+}

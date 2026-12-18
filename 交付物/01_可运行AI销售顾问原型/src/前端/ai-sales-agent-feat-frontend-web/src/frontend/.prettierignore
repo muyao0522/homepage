@@ -1,0 +1,11 @@
+dist
+node_modules
+coverage
+playwright-report
+test-results
+package-lock.json
+src/auto-imports.d.ts
+src/components.d.ts
+# 官方联调样例保持原样
+src/mocks/agentB/*.json
+tests/fixtures/agentB/*.json

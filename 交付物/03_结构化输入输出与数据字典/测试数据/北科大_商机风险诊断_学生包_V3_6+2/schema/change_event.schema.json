@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "required": [
+    "case_id",
+    "seq",
+    "after_visit",
+    "date",
+    "stage_before",
+    "stage_after",
+    "stage_changed",
+    "changes",
+    "new_facts",
+    "cadence"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "after_visit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "stage_before": {
+      "type": "string"
+    },
+    "stage_after": {
+      "type": "string"
+    },
+    "stage_changed": {
+      "type": "boolean"
+    },
+    "changes": {
+      "type": "array"
+    },
+    "new_facts": {
+      "type": "array"
+    },
+    "cadence": {
+      "type": "object"
+    }
+  }
+}

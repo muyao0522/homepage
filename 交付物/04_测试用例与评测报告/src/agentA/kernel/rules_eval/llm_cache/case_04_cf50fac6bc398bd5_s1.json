@@ -1,0 +1,40 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程只有预算审批路径与ROI测算口径，未见额度/上会/批复时间等已发生事实；seq8-9为待办议题",
+      "evidence": null
+    },
+    "decision_chain": {
+      "onset_seq": 26,
+      "confidence": "high",
+      "reason": "法务、采购、评审会均未排期，决策流程未启动",
+      "evidence": {
+        "seq": 26,
+        "field": "decision.review_status"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "medium",
+      "reason": "客户侧已出现竞品方案对比评估动作（数据中台方案、AI应用厂商演示）",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "里程碑与验证计划均按计划推进，未见范围扩大或里程碑后移等事实",
+      "evidence": null
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "关键人持续推动，未见调岗/换人/响应变慢等事实",
+      "evidence": null
+    }
+  }
+}

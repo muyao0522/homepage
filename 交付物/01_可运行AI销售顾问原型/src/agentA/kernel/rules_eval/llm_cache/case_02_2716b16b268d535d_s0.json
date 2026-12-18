@@ -1,0 +1,46 @@
+{
+  "onsets": {
+    "budget": {
+      "onset_seq": 19,
+      "confidence": "high",
+      "reason": "财务口头提示跨年预算需重新立项，预算口径出现跨年重立项事实",
+      "evidence": {
+        "seq": 19,
+        "field": "requirements.change_impact"
+      }
+    },
+    "decision_chain": {
+      "onset_seq": 10,
+      "confidence": "high",
+      "reason": "业务负责人仅表态支持并强调别搞成IT自嗨，无拍板证据，支持不等于已定",
+      "evidence": {
+        "seq": 10,
+        "field": "stakeholders"
+      }
+    },
+    "competition": {
+      "onset_seq": 32,
+      "confidence": "medium",
+      "reason": "客户侧已出现竞品方案对比与评估动作（数据中台方案、AI应用厂商演示）",
+      "evidence": {
+        "seq": 32,
+        "field": "competition.assessment"
+      }
+    },
+    "timeline": {
+      "onset_seq": 19,
+      "confidence": "medium",
+      "reason": "跨年预算需重新立项，立项与预算前置条件后移，影响原定年底前出成果的时间安排",
+      "evidence": {
+        "seq": 19,
+        "field": "requirements.change_impact"
+      }
+    },
+    "relationship": {
+      "onset_seq": null,
+      "confidence": "low",
+      "reason": "全程关键人持续推动、响应正常，未见调岗换人或支持不落地",
+      "evidence": null
+    }
+  }
+}
