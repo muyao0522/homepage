@@ -27,7 +27,7 @@
     }
   },
   "level_acc": 0.695,
-  "outcome_acc": 0.729,
+  "outcome_acc": 0.669,
   "cases": [
     {
       "case": "case_01",
@@ -43,7 +43,7 @@
       "risk_fp": 5,
       "risk_fn": 0,
       "level_acc": 0.754,
-      "outcome_acc": 0.789
+      "outcome_acc": 0.526
     },
     {
       "case": "case_03",
@@ -59,7 +59,7 @@
       "risk_fp": 17,
       "risk_fn": 0,
       "level_acc": 0.333,
-      "outcome_acc": 0.537
+      "outcome_acc": 0.426
     },
     {
       "case": "case_05",
